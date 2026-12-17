@@ -9,54 +9,27 @@ interface SearchPageProps {
 }
 
 export async function generateMetadata({ searchParams }: SearchPageProps): Promise<Metadata> {
-  const { q = '', browse, type, languages } = await searchParams;
-  const browseMode = getBrowseMode(q, browse, type);
-  if (browseMode === 'top-rated') {
-    const category = type === 'movie' ? 'Movies' : type === 'tv' ? 'TV Shows' : 'Movies & TV Shows';
-    return {
-      title: `Top Rated ${category} of All Time | Find Subtitles`,
-      description: `Browse the highest-rated ${category.toLowerCase()} on TMDB and find subtitles in your language.`,
-      alternates: { canonical: `/search?browse=top-rated${type === 'movie' || type === 'tv' ? `&type=${type}` : ''}` },
-    };
-  }
-  
-  if (q && !browseMode) {
-    return {
-      title: `Search results for "${q}" | Find Subtitles`,
-      description: `Find movie and TV show subtitles matching "${q}". Download subtitles in SRT, ZIP format for all languages.`,
-      robots: {
-        index: false,
-        follow: true,
-      },
-      alternates: {
-        canonical: `/search?q=${encodeURIComponent(q)}`,
-      },
-    };
-  }
-
-  // q is falsy or is "popular" -> allow indexation for sitemap landing page mapping
-  const titleText = q === 'popular'
-    ? `Popular ${languages ? languages.charAt(0).toUpperCase() + languages.slice(1) : ''} Movie & TV Subtitles | Find Subtitles`
-    : 'Search Movies & TV Shows Subtitles | Find Subtitles';
-  const descText = q === 'popular'
-    ? `Browse and download free SRT & ZIP subtitles for popular movies and TV series in ${languages || 'multiple languages'}.`
-    : 'Search and find subtitles for your favorite movies and TV shows in multiple languages.';
-  
-  let canonicalPath = '/search';
-  if (q === 'popular') {
-    canonicalPath = languages ? `/search?q=popular&languages=${encodeURIComponent(languages)}` : '/search?q=popular';
-  }
-
+  const { q = '', browse, type, year } = await searchParams;
+  const mode = getBrowseMode(q, browse, type);
+  const category = type === 'movie' ? 'Movies' : type === 'tv' ? 'TV Shows' : 'Movies & TV Shows';
+  const filtered = year && year !== 'all';
+  const query = !mode && q.trim();
+  const canonical = mode === 'top-rated'
+    ? `/search?browse=top-rated${category === 'Movies & TV Shows' ? '' : `&type=${type}`}`
+    : mode === 'popular' ? '/search?q=popular' : '/search';
+  const title = mode === 'top-rated' ? `Top Rated ${category} Subtitles`
+    : mode === 'popular' ? 'Popular Movie & TV Subtitles'
+    : query ? `Subtitle results for "${query}"` : 'Search Movie & TV Subtitles';
+  const description = mode
+    ? `Browse ${mode === 'popular' ? 'popular' : 'top-rated'} ${category.toLowerCase()} and find subtitles in your language.`
+    : 'Search for movie and TV subtitles by title and release year.';
   return {
-    title: titleText,
-    description: descText,
-    robots: {
-      index: true,
-      follow: true,
-    },
-    alternates: {
-      canonical: canonicalPath,
-    },
+    title,
+    description,
+    robots: { index: !query && !filtered, follow: true },
+    alternates: { canonical: query ? `/search?q=${encodeURIComponent(query)}` : canonical },
+    openGraph: { title, description, url: canonical, type: 'website', images: ['/brand/fs-og-image.png'] },
+    twitter: { card: 'summary_large_image', title, description, images: ['/brand/fs-og-image.png'] },
   };
 }
 

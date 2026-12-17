@@ -21,14 +21,14 @@ interface TitlePageProps {
 export async function generateMetadata({ params }: TitlePageProps): Promise<Metadata> {
   const { type, id } = await params;
   const parsedId = parseInt(id, 10);
-  if (isNaN(parsedId) || (type !== 'movie' && type !== 'tv')) {
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(parsedId) || (type !== 'movie' && type !== 'tv')) {
     return {};
   }
 
   const details = await getMediaDetails(parsedId, type);
   if (!details) {
     return {
-      title: `Title Not Found | ${SITE_CONFIG.name}`,
+      title: `Title Not Found`,
       description: 'The requested movie or TV show could not be found.',
     };
   }
@@ -38,8 +38,9 @@ export async function generateMetadata({ params }: TitlePageProps): Promise<Meta
   const year = dateStr ? new Date(dateStr).getFullYear().toString() : '';
   const mediaTypeName = type === 'tv' ? 'TV Show' : 'Movie';
   
-  const pageTitle = `Download ${title} (${year}) Subtitles | SRT & ZIP | ${SITE_CONFIG.name}`;
-  const pageDescription = `Looking for ${title} (${year}) ${mediaTypeName} subtitles? Download free SRT subtitles for ${title} in English, Spanish, French, Arabic, and other languages.`;
+  const label = year ? `${title} (${year})` : title;
+  const pageTitle = `${label} Subtitles`;
+  const pageDescription = `Find ${mediaTypeName.toLowerCase()} subtitles for ${label}. Compare available languages and releases to match your video.`;
   const posterUrl = getPosterUrl(details.poster_path, 'w500');
 
   return {
@@ -54,19 +55,19 @@ export async function generateMetadata({ params }: TitlePageProps): Promise<Meta
       url: `/title/${type}/${id}`,
       images: [
         {
-          url: posterUrl,
-          width: 500,
-          height: 750,
+          url: details.poster_path ? posterUrl : '/brand/fs-og-image.png',
+          width: details.poster_path ? 500 : 1200,
+          height: details.poster_path ? 750 : 630,
           alt: `${title} Poster`,
         },
       ],
-      type: 'video.movie',
+      type: type === 'tv' ? 'video.tv_show' : 'video.movie',
     },
     twitter: {
       card: 'summary_large_image',
       title: pageTitle,
       description: pageDescription,
-      images: [posterUrl],
+      images: [details.poster_path ? posterUrl : '/brand/fs-og-image.png'],
     },
   };
 }
@@ -76,7 +77,7 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
   const { languages = '' } = await searchParams;
   const parsedId = parseInt(id, 10);
   
-  if (isNaN(parsedId) || (type !== 'movie' && type !== 'tv')) {
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(parsedId) || (type !== 'movie' && type !== 'tv')) {
     notFound();
   }
 
@@ -128,7 +129,7 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
         '@type': 'ListItem',
         'position': 2,
         'name': type === 'movie' ? 'Movies' : 'TV Shows',
-        'item': `${SITE_CONFIG.url}/search?type=${type}`
+        'item': `${SITE_CONFIG.url}/search?browse=top-rated&type=${type}`
       },
       {
         '@type': 'ListItem',
@@ -144,22 +145,16 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
     '@type': 'Movie',
     'name': title,
     'description': details.overview,
-    'image': posterUrl,
+    'image': details.poster_path ? posterUrl : undefined,
     'datePublished': details.release_date,
     'genre': details.genres?.map(g => g.name) || [],
-    'aggregateRating': details.vote_average ? {
-      '@type': 'AggregateRating',
-      'ratingValue': details.vote_average,
-      'bestRating': '10',
-      'ratingCount': '100'
-    } : undefined
   } : {
     '@context': 'https://schema.org',
     '@type': 'TVSeries',
     'name': title,
     'description': details.overview,
-    'image': posterUrl,
-    'dateFirstAired': details.first_air_date,
+    'image': details.poster_path ? posterUrl : undefined,
+    'datePublished': details.first_air_date,
     'genre': details.genres?.map(g => g.name) || [],
     'numberOfSeasons': details.number_of_seasons,
     'numberOfEpisodes': details.number_of_episodes
@@ -172,11 +167,11 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
       {/* Schema.org Injection */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbListSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbListSchema).replace(/</g, '\\u003c') }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(mainSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(mainSchema).replace(/</g, '\\u003c') }}
       />
 
       <div className="container" style={{ paddingTop: '24px' }}>
@@ -186,7 +181,7 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
             Home
           </Link>
           <span className={styles.breadcrumbSeparator}>/</span>
-          <Link href={`/search?type=${type}`} className={styles.breadcrumbLink}>
+          <Link href={`/search?browse=top-rated&type=${type}`} className={styles.breadcrumbLink}>
             {type === 'movie' ? 'Movies' : 'TV Shows'}
           </Link>
           <span className={styles.breadcrumbSeparator}>/</span>

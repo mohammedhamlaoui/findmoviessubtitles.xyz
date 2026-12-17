@@ -3,107 +3,29 @@ import {
   getPopularMovies, 
   getPopularTVShows, 
   getTopRatedMovies, 
-  getTopRatedTVShows, 
-  getMockPopularList 
+  getTopRatedTVShows,
 } from '@/services/tmdb';
 import { SITE_CONFIG } from '@/lib/config/site';
 
+export const revalidate = 86400;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = SITE_CONFIG.url;
-
-  // 1. Static Pages
-  const staticPages = [
-    {
-      url: `${baseUrl}`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/search`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.5,
-    },
-  ];
-
-  // 2. Language Filter landing pages (for indexing key filters)
-  const popularLanguages = ['english', 'arabic', 'spanish', 'french', 'vietnamese', 'persian'];
-  const languagePages = popularLanguages.map(lang => ({
-    url: `${baseUrl}/search?q=popular&languages=${lang}`,
-    lastModified: new Date(),
-    changeFrequency: 'daily' as const,
-    priority: 0.8,
-  }));
-
-  // 3. Category/Year filter pages
-  const categoryPages = [
-    {
-      url: `${baseUrl}/search?q=popular&type=movie`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/search?q=popular&type=tv`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/search?q=popular&type=movie&year=2026`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 0.7,
-    },
-  ];
-
-  // 4. Dynamic Popular & Top Rated Title Pages
-  let dynamicPages: MetadataRoute.Sitemap = [];
-  try {
-    const promises = [];
-    // Fetch 5 pages of popular/top rated movies and TV shows from TMDB in parallel
-    for (let p = 1; p <= 5; p++) {
-      promises.push(getPopularMovies(p));
-      promises.push(getPopularTVShows(p));
-      promises.push(getTopRatedMovies(p));
-      promises.push(getTopRatedTVShows(p));
+  const paths = new Set([
+    '/', '/search', '/search?q=popular', '/search?browse=top-rated',
+    '/search?browse=top-rated&type=movie', '/search?browse=top-rated&type=tv',
+  ]);
+  const sources = [getPopularMovies, getPopularTVShows, getTopRatedMovies, getTopRatedTVShows];
+  const pages = await Promise.allSettled(
+    sources.flatMap(source => Array.from({ length: 5 }, (_, i) => source(i + 1)))
+  );
+  for (const page of pages) {
+    if (page.status === 'rejected') continue;
+    for (const { id, media_type } of page.value) {
+      if (Number.isSafeInteger(id) && id > 0 && (media_type === 'movie' || media_type === 'tv')) {
+        paths.add(`/title/${media_type}/${id}`);
+      }
     }
-    const results = await Promise.all(promises);
-    const mediaItems = results.flat();
-    
-    // Deduplicate by media_type and id
-    const seen = new Set<string>();
-    const uniqueItems = mediaItems.filter(item => {
-      if (!item || !item.id) return false;
-      const key = `${item.media_type}-${item.id}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-    
-    if (uniqueItems.length > 0) {
-      dynamicPages = uniqueItems.map(item => ({
-        url: `${baseUrl}/title/${item.media_type}/${item.id}`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly' as const,
-        priority: 0.7,
-      }));
-    }
-  } catch (err) {
-    console.error('Failed to generate dynamic sitemap pages:', err);
   }
-
-  // Fallback to top mock popular titles if TMDB query failed or returned empty results
-  if (dynamicPages.length === 0) {
-    const mockList = getMockPopularList();
-    dynamicPages = mockList.map(item => ({
-      url: `${baseUrl}/title/${item.media_type}/${item.id}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    }));
-  }
-
-  return [...staticPages, ...languagePages, ...categoryPages, ...dynamicPages];
+  // Next 16 inserts loc values verbatim into XML.
+  return Array.from(paths, path => ({ url: SITE_CONFIG.url + path.replaceAll('&', '&amp;') }));
 }
