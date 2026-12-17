@@ -1,4 +1,4 @@
-# findmoviessubtitles.xyz
+# findmoviesubtitles.com
 
 A modern, responsive, and high-fidelity web application to search, merge, and download subtitles concurrently from **SubDL** and **SubSource**, with rich metadata provided by **TMDB**.
 
@@ -63,7 +63,7 @@ Vercel is the creator of Next.js and provides instant serverless deployment for 
 - **`OPENSUBTITLES_USERNAME`**: Your username for OpenSubtitles.com.
 - **`OPENSUBTITLES_PASSWORD`**: Your password for OpenSubtitles.com.
 - **`OPENSUBTITLES_USER_AGENT`**: Custom user-agent string for OpenSubtitles.com API (e.g., `FindMoviesSubtitles v1.0`).
-- **`NEXT_PUBLIC_SITE_URL`**: `https://findmoviessubtitles.xyz`
+- **`NEXT_PUBLIC_SITE_URL`**: `https://www.findmoviesubtitles.com`
 
 *Note: After adding or changing environment variables in the Vercel dashboard, a project redeploy is required to apply the new configuration.*
 
@@ -71,7 +71,7 @@ Vercel is the creator of Next.js and provides instant serverless deployment for 
 1. Import your GitHub repository in Vercel.
 2. Add the environment variables listed above in Vercel **Project Settings > Environment Variables**.
 3. Deploy the application.
-4. Add your custom domain `findmoviessubtitles.xyz` under **Project Settings > Domains**.
+4. Add your custom domain `findmoviesubtitles.com` under **Project Settings > Domains**.
 5. Configure your DNS settings as instructed by Vercel.
 
 #### Verification & Testing Checklist:
