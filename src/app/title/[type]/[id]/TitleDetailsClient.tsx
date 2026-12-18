@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { episodePath, episodeCode } from '@/lib/discovery';
 import Image from 'next/image';
 import { TMDBShowDetails, getPosterUrl } from '@/services/tmdb';
 import { UnifiedSubtitle } from '@/services/subtitles';
@@ -353,6 +354,15 @@ export default function TitleDetailsClient({
                   </span>
                 )}
               </div>
+
+              {selectedSeason > 0 && !loadingEpisodes && episodes.length > 0 && (
+                <nav aria-label="Episode pages" className="discoveryNav">
+                  {episodes.filter(ep => ep.episode_number > 0).map(ep => (
+                    <a key={ep.episode_number} href={episodePath(id, selectedSeason, ep.episode_number)}
+                      title={ep.name}>{episodeCode(selectedSeason, ep.episode_number)}</a>
+                  ))}
+                </nav>
+              )}
 
               {/* Episode Description */}
               {!fullSeason && episodes.length > 0 && (

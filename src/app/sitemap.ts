@@ -1,3 +1,6 @@
+import { guides } from './guides/topics';
+import { collections, checkedEpisodes } from './subtitles/catalog';
+import { episodePath } from '@/lib/discovery';
 import { catalogPages, catalogPath } from '@/lib/catalog';
 import { featuredMovies } from '@/lib/featuredMovies';
 import { MetadataRoute } from 'next';
@@ -13,7 +16,11 @@ export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = new Set([
-    '/', ...featuredMovies.map(([id]) => `/title/movie/${id}`),
+    '/', '/guides', ...guides.map(item => `/guides/${item.slug}`),
+    '/subtitles', ...collections.filter(item => item.films.length >= 3).map(item => item.path),
+    ...checkedEpisodes.map(([id, season, episode]) => episodePath(id, season, episode)),
+    ...checkedEpisodes.map(([id]) => `/title/tv/${id}`),
+    ...featuredMovies.map(([id]) => `/title/movie/${id}`),
     ...catalogPages.flatMap(page => [
       catalogPath('popular', page), catalogPath('top-rated', page),
       catalogPath('top-rated', page, 'movie'), catalogPath('top-rated', page, 'tv'),

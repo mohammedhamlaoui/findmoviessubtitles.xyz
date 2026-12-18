@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styles from './Footer.module.css';
 import { SITE_CONFIG } from '@/lib/config/site';
 
@@ -7,6 +8,9 @@ export default function Footer() {
       <div className={`container ${styles.footerContainer}`}>
         <div className={styles.left}>
           <p className={styles.brand}>{SITE_CONFIG.domain}</p>
+          <nav aria-label="Subtitle resources">
+            <Link href="/subtitles" className={styles.link}>Languages</Link> · <Link href="/guides" className={styles.link}>Subtitle guides</Link>
+          </nav>
           <p className={styles.copy}>
             &copy; {new Date().getFullYear()} {SITE_CONFIG.domain}. All rights reserved.
           </p>

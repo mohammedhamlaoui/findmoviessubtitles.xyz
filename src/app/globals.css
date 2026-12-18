@@ -239,3 +239,19 @@ button, input, select, textarea {
 .titleLinks a { border-bottom: 1px solid hsl(var(--border-color)); }
 .titleLinks span { color: hsl(var(--foreground-muted)); font-weight: 400; }
 .titleLinks a:hover, .browseLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.discovery { padding-block: clamp(24px, 5vw, 56px); display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; }
+.discovery h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.15; overflow-wrap: anywhere; }
+.discovery > p { max-width: 76ch; color: hsl(var(--foreground-muted)); line-height: 1.65; }
+.discovery > nav:first-child { font-size: .9rem; color: hsl(var(--foreground-muted)); }
+.discovery nav a:hover { text-decoration: underline; }
+.discoveryNav { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 12px; }
+.discoveryNav a {
+  font-size: .9rem; font-weight: 600; padding: 11px 15px;
+  background: hsl(var(--bg-card)); border: 1px solid hsl(var(--border-color)); border-radius: var(--radius-md);
+}
+.discoveryNav a:hover { border-color: hsl(var(--primary)); }
+
+.discovery > section { max-width: 74ch; line-height: 1.7; padding-block: 12px; }
+.discovery > section p { color: hsl(var(--foreground-muted)); }
+.discovery > section h2, .discovery > section h2 a { font-size: 1.22rem; }

@@ -1,3 +1,4 @@
+import { collections } from '@/app/subtitles/catalog';
 import { featuredMovies } from '@/lib/featuredMovies';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -194,6 +195,13 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
         initialLanguage={typeof languages === 'string' ? languages : undefined}
       />
 
+      <nav className="container discoveryNav" aria-label="Subtitle collections">
+        <Link prefetch={false} href="/subtitles">Browse by language</Link>
+        {collections.filter(item => inventory.subtitles.some(row => row.language === item.name)).map(item =>
+          <Link prefetch={false} key={item.slug} href={item.path}>{item.name} subtitles</Link>)}
+        {type === 'tv' && details.seasons?.filter(s => s.season_number > 0 && s.episode_count > 0).map(s =>
+          <Link prefetch={false} key={s.id} href={`/title/tv/${id}/season/${s.season_number}/episode/1`}>Season {s.season_number} premiere</Link>)}
+      </nav>
       <nav className={`container ${styles.seoTextBlock}`} aria-labelledby="more-titles">
         <h2 id="more-titles">{related.length ? (type === 'movie' ? 'Related movies' : 'Related TV shows') : 'More movie subtitles'}</h2>
         <ul className="titleLinks">

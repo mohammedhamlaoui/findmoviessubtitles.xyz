@@ -109,23 +109,25 @@ export default function HeroSection({
 
         {/* Quick Language Shortcuts */}
         <div className={styles.quickLanguages}>
-          <Link href="/search?q=popular&languages=english" className={styles.langLink}>
+          <Link href="/subtitles" className={styles.langLink}>All languages</Link>
+          <span className={styles.separator}>|</span>
+          <Link href="/subtitles/english" className={styles.langLink}>
             English Subtitles
           </Link>
           <span className={styles.separator}>|</span>
-          <Link href="/search?q=popular&languages=arabic" className={styles.langLink}>
+          <Link href="/subtitles/arabic" className={styles.langLink}>
             Arabic Subtitles
           </Link>
           <span className={styles.separator}>|</span>
-          <Link href="/search?q=popular&languages=french" className={styles.langLink}>
+          <Link href="/subtitles/french" className={styles.langLink}>
             French Subtitles
           </Link>
           <span className={styles.separator}>|</span>
-          <Link href="/search?q=popular&languages=spanish" className={styles.langLink}>
+          <Link href="/subtitles/spanish" className={styles.langLink}>
             Spanish Subtitles
           </Link>
           <span className={styles.separator}>|</span>
-          <Link href="/search?q=popular&languages=persian" className={styles.langLink}>
+          <Link href="/subtitles/persian" className={styles.langLink}>
             Farsi/Persian Subtitles
           </Link>
         </div>
