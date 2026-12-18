@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getBrowseMode } from '../src/lib/catalog.ts';
+import { catalogPage, catalogPath, getBrowseMode } from '../src/lib/catalog.ts';
 import { pickMixedTrends, trendKey } from '../src/lib/trends.ts';
-import { getBrowseMedia, getTrendingMedia, getHeroBackdropPool, pickNextHeroBackdrop } from '../src/services/tmdb.ts';
+import { getMediaDetails, getBrowseMedia, getTrendingMedia, getHeroBackdropPool, pickNextHeroBackdrop } from '../src/services/tmdb.ts';
 
 test('navigation requests a catalog; actual movie queries remain searches', () => {
   assert.equal(getBrowseMode('', 'top-rated', 'tv'), 'top-rated');
@@ -57,12 +57,13 @@ test('live top rated results use the correct endpoints, media types, and rating 
   globalThis.fetch = async url => {
     const path = new URL(url).pathname;
     requests.push(path);
+    assert.equal(new URL(url).searchParams.get('page'), '3');
     return Response.json({ results: path.includes('/tv/')
       ? [{ id: 1, name: 'Top show', vote_average: 9.5 }]
       : [{ id: 2, title: 'Top movie', vote_average: 9 }] });
   };
   try {
-    const catalog = await getBrowseMedia('top-rated');
+    const catalog = await getBrowseMedia('top-rated', 3);
     assert.deepEqual(requests.sort(), ['/3/movie/top_rated', '/3/tv/top_rated']);
     assert.equal(catalog.isDemo, false);
     assert.deepEqual(catalog.results.map(item => item.media_type), ['tv', 'movie']);
@@ -92,4 +93,25 @@ test('without credentials both catalogs and the trend pools contain sample title
     if (previousKey === undefined) delete process.env.TMDB_API_KEY;
     else process.env.TMDB_API_KEY = previousKey;
   }
+});
+
+test('catalog pagination uses bounded, stable canonical URLs', () => {
+  for (const invalid of ['-1', '0', '6', '1.2', '02', undefined]) assert.equal(catalogPage(invalid), 1);
+  assert.equal(catalogPage('5'), 5);
+  assert.equal(catalogPath('popular', 1), '/search?q=popular');
+  assert.equal(catalogPath('top-rated', 3, 'movie'), '/search?browse=top-rated&type=movie&page=3');
+  assert.equal(catalogPath('top-rated', 1, 'other'), '/search?browse=top-rated');
+});
+
+test('missing titles and temporary catalog outages have different outcomes', async t => {
+  const priorKey = process.env.TMDB_API_KEY;
+  process.env.TMDB_API_KEY = 'test-only-key';
+  t.after(() => {
+    if (priorKey === undefined) delete process.env.TMDB_API_KEY;
+    else process.env.TMDB_API_KEY = priorKey;
+  });
+  const request = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 404 }));
+  assert.equal(await getMediaDetails(3, 'movie'), null);
+  request.mock.mockImplementation(async () => new Response(null, { status: 503 }));
+  await assert.rejects(getMediaDetails(3, 'movie'), /503/);
 });

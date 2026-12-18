@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
   /* HSL Color System - Flat Subtitle Database Portal Theme */
@@ -222,3 +222,20 @@ button, input, select, textarea {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+.titleLinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 0 24px;
+  list-style: none;
+}
+.titleLinks a, .browseLink {
+  display: block;
+  padding: 14px 0;
+  font-size: .92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.titleLinks a { border-bottom: 1px solid hsl(var(--border-color)); }
+.titleLinks span { color: hsl(var(--foreground-muted)); font-weight: 400; }
+.titleLinks a:hover, .browseLink:hover { text-decoration: underline; text-underline-offset: 4px; }

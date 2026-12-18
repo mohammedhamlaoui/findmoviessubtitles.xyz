@@ -13,9 +13,6 @@ export const metadata: Metadata = {
   description: SITE_CONFIG.description,
   keywords: 'subtitles, download subtitles, movie subtitles, TV show subtitles, SubDL, SubSource, srt, zip',
   manifest: '/site.webmanifest',
-  alternates: {
-    canonical: '/'
-  },
   icons: {
     icon: [
       { url: '/icons/icon-32x32.png', sizes: '32x32', type: 'image/png' },

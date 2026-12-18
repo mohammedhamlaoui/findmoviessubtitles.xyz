@@ -54,7 +54,7 @@ export async function searchSubsourceMovie(
   season?: number
 ): Promise<number | null> {
   const apiKey = getApiKey();
-  if (!apiKey) return null;
+  if (!apiKey) throw new Error('SubSource unavailable');
 
   try {
     const params: Record<string, string> = { api_key: apiKey };
@@ -68,7 +68,7 @@ export async function searchSubsourceMovie(
     }
 
     const queryParams = new URLSearchParams(params);
-    const res = await fetch(`${SUBSOURCE_BASE_URL}/movies/search?${queryParams.toString()}`);
+    const res = await fetch(`${SUBSOURCE_BASE_URL}/movies/search?${queryParams.toString()}`, { next: { revalidate: 600 } });
     if (!res.ok) throw new Error(`SubSource search API error: ${res.status}`);
 
     const data = await res.json();
@@ -94,7 +94,7 @@ export async function searchSubsourceMovie(
     return results[0].movieId;
   } catch (error) {
     console.error('Error searching movie on SubSource:', error);
-    return null;
+    throw error;
   }
 }
 
@@ -125,12 +125,12 @@ export async function fetchSubsourceSubtitles(
     if (episode !== undefined) params.episodeNumber = String(episode);
 
     const queryParams = new URLSearchParams(params);
-    const res = await fetch(`${SUBSOURCE_BASE_URL}/subtitles?${queryParams.toString()}`);
+    const res = await fetch(`${SUBSOURCE_BASE_URL}/subtitles?${queryParams.toString()}`, { next: { revalidate: 600 } });
     if (!res.ok) throw new Error(`SubSource subtitles API error: ${res.status}`);
 
     const data = await res.json();
     if (!data.success || !data.data) {
-      return [];
+      throw new Error('SubSource inventory unavailable');
     }
 
     const rawSubtitles: RawSubsourceSubtitle[] = [...(data.data as RawSubsourceSubtitle[])];
@@ -143,7 +143,7 @@ export async function fetchSubsourceSubtitles(
         const pageParams = new URLSearchParams(params);
         pageParams.set('page', String(p));
         pagePromises.push(
-          fetch(`${SUBSOURCE_BASE_URL}/subtitles?${pageParams.toString()}`)
+          fetch(`${SUBSOURCE_BASE_URL}/subtitles?${pageParams.toString()}`, { next: { revalidate: 600 } })
             .then(r => r.ok ? r.json() : null)
             .then(d => (d && d.data ? (d.data as RawSubsourceSubtitle[]) : []))
             .catch(() => [] as RawSubsourceSubtitle[])
@@ -174,7 +174,7 @@ export async function fetchSubsourceSubtitles(
       return {
         subtitleId: item.subtitleId,
         link: item.link || '',
-        language: item.language || 'English',
+        language: item.language || 'Unknown',
         release_name,
         hearingImpaired: !!item.hearingImpaired,
         foreignParts: !!item.foreignParts,
@@ -185,7 +185,7 @@ export async function fetchSubsourceSubtitles(
     });
   } catch (error) {
     console.error('Error fetching subtitles from SubSource:', error);
-    return [];
+    throw error;
   }
 }
 

@@ -100,8 +100,7 @@ export interface OpenSubtitlesSearchParams {
 export async function fetchOpenSubtitlesSubtitles(params: OpenSubtitlesSearchParams): Promise<OpenSubtitlesSubtitleItem[]> {
   const apiKey = process.env.OPENSUBTITLES_API_KEY;
   if (!apiKey || apiKey === 'your_opensubtitles_api_key_here') {
-    console.log('OpenSubtitles is disabled (no API key configured)');
-    return [];
+    throw new Error('OpenSubtitles unavailable');
   }
 
   const queryParams = new URLSearchParams();
@@ -159,6 +158,7 @@ export async function fetchOpenSubtitlesSubtitles(params: OpenSubtitlesSearchPar
   try {
     const url = `${OPENSUBTITLES_BASE_URL}/subtitles?${queryParams.toString()}`;
     const response = await fetch(url, {
+      next: { revalidate: 600 },
       method: 'GET',
       headers: {
         'Api-Key': apiKey,
@@ -167,15 +167,7 @@ export async function fetchOpenSubtitlesSubtitles(params: OpenSubtitlesSearchPar
       },
     });
 
-    if (response.status === 429) {
-      console.warn('OpenSubtitles API rate limit exceeded');
-      return [];
-    }
-
-    if (!response.ok) {
-      console.error(`OpenSubtitles API error (Status ${response.status})`);
-      return [];
-    }
+    if (!response.ok) throw new Error(`OpenSubtitles search error: ${response.status}`);
 
     const data = await response.json();
     if (!data.data || !Array.isArray(data.data)) {
@@ -192,7 +184,7 @@ export async function fetchOpenSubtitlesSubtitles(params: OpenSubtitlesSearchPar
       if (files.length === 0) continue;
 
       // Map language code back to full readable name for display consistency
-      let displayLanguage = attrs.language || 'English';
+      let displayLanguage = attrs.language || 'Unknown';
       const matchedLang = SUBTITLE_LANGUAGES.find(
         l => l.subsourceCode.toLowerCase() === displayLanguage.toLowerCase()
       );
@@ -231,7 +223,7 @@ export async function fetchOpenSubtitlesSubtitles(params: OpenSubtitlesSearchPar
     return results;
   } catch (error) {
     console.error('Error fetching OpenSubtitles subtitles:', error);
-    return [];
+    throw error;
   }
 }
 

@@ -55,6 +55,7 @@ export interface RawSubdlSubtitle {
 export async function fetchSubdlSubtitles(params: SubdlQueryParams): Promise<SubdlSubtitleItem[]> {
   const apiKey = getApiKey();
   if (!apiKey) {
+    if (process.env.NODE_ENV === 'production') throw new Error('SubDL unavailable');
     console.log('Using mock SubDL data (no API key configured)');
     return getMockSubtitles(params);
   }
@@ -99,7 +100,7 @@ export async function fetchSubdlSubtitles(params: SubdlQueryParams): Promise<Sub
 
   try {
     const url = `${SUBDL_BASE_URL}?${queryParams.toString()}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { next: { revalidate: 600 } });
 
     if (res.status === 429) {
       console.warn('SubDL API rate limit exceeded');
@@ -116,8 +117,7 @@ export async function fetchSubdlSubtitles(params: SubdlQueryParams): Promise<Sub
         console.log(`SubDL: No subtitles found for ${params.imdb_id || params.film_name}`);
         return [];
       }
-      console.warn('SubDL returned empty or error status:', data);
-      return [];
+      throw new Error('SubDL inventory unavailable');
     }
 
     const rawSubtitles = [...(data.subtitles as RawSubdlSubtitle[])];
@@ -130,7 +130,7 @@ export async function fetchSubdlSubtitles(params: SubdlQueryParams): Promise<Sub
         const pageParams = new URLSearchParams(queryParams);
         pageParams.set('page', String(p));
         pagePromises.push(
-          fetch(`${SUBDL_BASE_URL}?${pageParams.toString()}`)
+          fetch(`${SUBDL_BASE_URL}?${pageParams.toString()}`, { next: { revalidate: 600 } })
             .then(r => r.ok ? r.json() : null)
             .then(d => (d && d.subtitles ? (d.subtitles as RawSubdlSubtitle[]) : []))
             .catch(() => [] as RawSubdlSubtitle[])
@@ -172,7 +172,7 @@ export async function fetchSubdlSubtitles(params: SubdlQueryParams): Promise<Sub
 
         return {
           release_name,
-          language: item.language || 'English',
+          language: item.language || 'Unknown',
           author,
           comment: item.comment || '',
           hi: !!item.hi,
@@ -188,7 +188,7 @@ export async function fetchSubdlSubtitles(params: SubdlQueryParams): Promise<Sub
       });
   } catch (error) {
     console.error('Error fetching SubDL subtitles:', error);
-    return [];
+    throw error;
   }
 }
 

@@ -16,7 +16,7 @@ export default function Header() {
         <div className={`container ${styles.navContainer}`}>
           <Link href="/" className={styles.logo}>
             <span className={styles.logoIcon}>
-              <Image src="/brand/fs-logo-transparent.png" alt="Find Movies Subtitles logo" width={24} height={24} priority />
+              <Image src="/brand/fs-logo-transparent.png" alt="Find Movies Subtitles logo" width={24} height={24} loading="eager" />
             </span>
             <span className="gradient-text">{SITE_CONFIG.shortName}</span>
           </Link>
@@ -26,7 +26,7 @@ export default function Header() {
               Home
             </Link>
             <Link href="/search?q=popular" className={styles.navLink}>
-              Latest
+              Popular
             </Link>
             <Link href="/search?browse=top-rated&type=movie" className={styles.navLink}>
               Movies

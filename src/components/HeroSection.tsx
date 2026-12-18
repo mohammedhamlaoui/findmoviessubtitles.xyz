@@ -19,7 +19,19 @@ export default function HeroSection({
   backdrops,
   trends = []
 }: HeroSectionProps) {
-  const [currentBackdrop, setCurrentBackdrop] = useState<HeroBackdropItem>(initialBackdrop);
+  const [currentBackdrop, setCurrentBackdrop] = useState(initialBackdrop);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const previous = Number(sessionStorage.getItem('home_backdrop'));
+        const next = previous === initialBackdrop.id ? pickNextHeroBackdrop(backdrops, previous) : initialBackdrop;
+        if (!next) return;
+        setCurrentBackdrop(next);
+        sessionStorage.setItem('home_backdrop', String(next.id));
+      } catch { /* The server already selected a random background. */ }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [initialBackdrop, backdrops]);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [visibleTrends, setVisibleTrends] = useState(trends.slice(0, 5));
 
@@ -39,24 +51,6 @@ export default function HeroSection({
     return () => clearTimeout(timer);
   }, [trends]);
 
-  // Rotate only within the curated IMDb classics, avoiding the last displayed film.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      let previousId: number | undefined;
-      try {
-        const saved = sessionStorage.getItem('home_backdrop');
-        if (saved) previousId = Number(saved);
-      } catch { /* Random selection still works without browser storage. */ }
-      const next = pickNextHeroBackdrop(backdrops, previousId);
-      if (!next) return;
-      setCurrentBackdrop(next);
-      try {
-        sessionStorage.setItem('home_backdrop', String(next.id));
-      } catch { /* Storage is optional. */ }
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [backdrops]);
-
   return (
     <section className={styles.heroWrapper} aria-label="Subtitle search portal">
       {/* Background Image Layer */}
@@ -66,7 +60,7 @@ export default function HeroSection({
             src={currentBackdrop.backdropUrl}
             alt={currentBackdrop.title || 'Movie Backdrop'}
             fill
-            priority
+            preload
             sizes="100vw"
             quality={75}
             className={styles.backdropImage}
@@ -84,10 +78,10 @@ export default function HeroSection({
       {/* Centered Hero Content */}
       <div className={styles.heroContent}>
         <h1 className={styles.heroTitle}>
-          Find perfect subtitles in any language for all your favorite films and shows!
+          Find movie and TV show subtitles
         </h1>
         <p className={styles.heroSubtitle}>
-          Download Free SRT &amp; ZIP Subtitles in Multiple Languages
+          Compare languages and releases for your video
         </p>
 
         {/* Central Search Box */}

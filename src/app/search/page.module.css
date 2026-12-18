@@ -232,3 +232,14 @@
     gap: 8px;
   }
 }
+
+.pagination { display: flex; justify-content: center; gap: 6px; margin: 28px 0; flex-wrap: wrap; }
+.pagination a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid hsl(var(--border-color));
+  border-radius: var(--radius-md);
+}
+.pagination a:is(:hover, [aria-current]) { background: hsl(var(--secondary)); color: white; }

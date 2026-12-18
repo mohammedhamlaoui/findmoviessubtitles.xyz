@@ -1,8 +1,9 @@
+import { featuredMovies } from '@/lib/featuredMovies';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getMediaDetails, getSeasonDetails, getPosterUrl } from '@/services/tmdb';
-import { fetchUnifiedSubtitles, UnifiedSubtitle } from '@/services/subtitles';
+import { fetchUnifiedSubtitles } from '@/services/subtitles';
 import { SITE_CONFIG } from '@/lib/config/site';
 import TitleDetailsClient from './TitleDetailsClient';
 import styles from './page.module.css';
@@ -36,11 +37,11 @@ export async function generateMetadata({ params }: TitlePageProps): Promise<Meta
   const title = type === 'tv' ? details.name || details.title : details.title;
   const dateStr = type === 'tv' ? details.first_air_date : details.release_date;
   const year = dateStr ? new Date(dateStr).getFullYear().toString() : '';
-  const mediaTypeName = type === 'tv' ? 'TV Show' : 'Movie';
-  
   const label = year ? `${title} (${year})` : title;
   const pageTitle = `${label} Subtitles`;
-  const pageDescription = `Find ${mediaTypeName.toLowerCase()} subtitles for ${label}. Compare available languages and releases to match your video.`;
+  const pageDescription = type === 'tv'
+    ? `Find ${label} subtitles by season and episode. Compare languages, episode files and full season packs.`
+    : `Find subtitles for ${label}. Compare release names, languages and hearing-impaired captions to match your copy of the film.`;
   const posterUrl = getPosterUrl(details.poster_path, 'w500');
 
   return {
@@ -87,32 +88,27 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
   }
 
   const title = type === 'tv' ? details.name || details.title : details.title;
-  const dateStr = type === 'tv' ? details.first_air_date : details.release_date;
-  const year = dateStr ? new Date(dateStr).getFullYear().toString() : 'N/A';
   const posterUrl = getPosterUrl(details.poster_path, 'w500');
-
-  // Prefetch TV episodes for season 1
-  let initialEpisodes: Episode[] = [];
-  if (type === 'tv' && details.seasons && details.seasons.length > 0) {
-    const firstSeasonNum = details.seasons.filter(s => s.season_number > 0)[0]?.season_number || details.seasons[0].season_number;
-    const seasonData = await getSeasonDetails(parsedId, firstSeasonNum);
-    initialEpisodes = seasonData?.episodes || [];
-  }
-
-  // Prefetch subtitles
-  let initialSubtitles: UnifiedSubtitle[] = [];
-  try {
-    const subsResult = await fetchUnifiedSubtitles({
-      tmdbId: parsedId,
-      type,
-      season: type === 'tv' ? 1 : undefined,
+  const firstSeason = type === 'tv'
+    ? details.seasons?.find(s => s.season_number > 0)?.season_number ?? details.seasons?.[0]?.season_number ?? 1
+    : undefined;
+  const [seasonData, inventory] = await Promise.all([
+    firstSeason !== undefined ? getSeasonDetails(parsedId, firstSeason) : null,
+    fetchUnifiedSubtitles({
+      tmdbId: parsedId, type, season: firstSeason,
       episode: type === 'tv' ? 1 : undefined,
       languagesStr: typeof languages === 'string' && languages && languages !== 'all' ? languages : undefined
-    });
-    initialSubtitles = subsResult.subtitles;
-  } catch (err) {
-    console.error('Failed to prefetch subtitles on server:', err);
-  }
+    }).catch(() => ({ subtitles: [], incomplete: true })),
+  ]);
+  const initialEpisodes: Episode[] = seasonData?.episodes || [];
+  const { recommendations, ...clientDetails } = details;
+  const related = (recommendations?.results ?? [])
+    .filter(item => item.id !== parsedId && item.media_type === type && (item.title || item.name))
+    .slice(0, 6)
+    .map(item => ({ id: item.id, name: item.title || item.name, year: (item.release_date || item.first_air_date)?.slice(0, 4) }));
+  const suggestions = related.length ? related : featuredMovies
+    .filter(([movieId]) => type !== 'movie' || movieId !== parsedId)
+    .slice(0, 6).map(([id, name, year]) => ({ id, name, year }));
 
   // Schema.org JSON-LD structures
   const breadcrumbListSchema = {
@@ -160,8 +156,6 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
     'numberOfEpisodes': details.number_of_episodes
   };
 
-  const langListStr = 'English, Spanish, French, Arabic, Persian, Vietnamese';
-
   return (
     <>
       {/* Schema.org Injection */}
@@ -190,56 +184,29 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
       </div>
 
       <TitleDetailsClient
+        key={`${type}-${id}-${languages}`}
         id={parsedId}
         type={type}
-        details={details}
+        details={clientDetails}
         initialEpisodes={initialEpisodes}
-        initialSubtitles={initialSubtitles}
+        initialSubtitles={inventory.subtitles}
+        initialIncomplete={inventory.incomplete}
         initialLanguage={typeof languages === 'string' ? languages : undefined}
       />
 
-      {/* SEO content blocks and FAQ Accordion */}
-      <div className={`container ${styles.seoTextBlock}`}>
-        <h2>About {title} Subtitles</h2>
-        <div className={styles.seoTextContent}>
-          <p>
-            Get ready to watch <strong>{title} ({year})</strong> with perfect subtitle sync! Our portal lists subtitle downloads for this {type === 'movie' ? 'movie' : 'TV show'} in popular languages including {langListStr}.
-          </p>
-          <p style={{ marginTop: '12px' }}>
-            We list and index downloads matching all major releases, including: <strong>BluRay, WebRip, HDRip, WEBDL, DVDRip</strong>, and HDTV copies. High-definition releases like 720p, 1080p, and 4K UHD are fully supported. Find hearing impaired (HI) tags and customized translations tailored to your favorite audio format.
-          </p>
-        </div>
-
-        <h2>Frequently Asked Questions (FAQ)</h2>
-        <div className={styles.faqSection}>
-          <details className={styles.faqItem}>
-            <summary>How can I download subtitles for {title}?</summary>
-            <div className={styles.faqAnswer}>
-              <p>
-                To download subtitles for <strong>{title}</strong>, simply browse the list of available subtitles above, select your desired language (such as English, Spanish, or French), and click the download icon or link. For TV series, make sure to choose the correct season and episode first.
-              </p>
-            </div>
-          </details>
-
-          <details className={styles.faqItem}>
-            <summary>What subtitle formats are supported?</summary>
-            <div className={styles.faqAnswer}>
-              <p>
-                We index and provide subtitles in the standard <strong>SRT (.srt)</strong> format, as well as compressed <strong>ZIP (.zip)</strong> files. These are compatible with almost all modern media players, including VLC, Plex, PotPlayer, MPC-HC, and smart TV apps.
-              </p>
-            </div>
-          </details>
-
-          <details className={styles.faqItem}>
-            <summary>Are the subtitles properly synchronized with {title} releases?</summary>
-            <div className={styles.faqAnswer}>
-              <p>
-                Yes! Subtitles are matched directly to their corresponding video release group (e.g., RARBG, YIFY, SPARKS, FGT, ION10). To ensure perfect sync, match the file name of the video you are playing with the release name listed in the subtitle details.
-              </p>
-            </div>
-          </details>
-        </div>
-      </div>
+      <nav className={`container ${styles.seoTextBlock}`} aria-labelledby="more-titles">
+        <h2 id="more-titles">{related.length ? (type === 'movie' ? 'Related movies' : 'Related TV shows') : 'More movie subtitles'}</h2>
+        <ul className="titleLinks">
+          {suggestions.map(item => (
+            <li key={item.id}>
+              <Link prefetch={false} href={`/title/${related.length ? type : 'movie'}/${item.id}`}>
+                {item.name} {item.year && <span>({item.year})</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link href="/search?q=popular" className="browseLink">Browse popular movies and TV shows →</Link>
+      </nav>
     </>
   );
 }

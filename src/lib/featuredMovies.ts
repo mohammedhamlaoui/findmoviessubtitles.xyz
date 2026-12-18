@@ -1,0 +1,23 @@
+// Stable paths for titles reviewed separately from the rotating TMDB lists.
+export const featuredMovies = [
+  [157336, 'Interstellar', 2014],
+  [27205, 'Inception', 2010],
+  [155, 'The Dark Knight', 2008],
+  [278, 'The Shawshank Redemption', 1994],
+  [238, 'The Godfather', 1972],
+  [680, 'Pulp Fiction', 1994],
+  [603, 'The Matrix', 1999],
+  [550, 'Fight Club', 1999],
+  [13, 'Forrest Gump', 1994],
+  [19995, 'Avatar', 2009],
+  [1584720, 'Recep Ivedik 8 - Part 1: On Tab', 2026],
+  [1003596, 'Avengers: Doomsday', 2026],
+  [1170608, 'Dune: Part Three', 2026],
+  [969681, 'Spider-Man: Brand New Day', 2026],
+  [1515392, 'Bad Day', 2026],
+  [1400940, 'Clayface', 2026],
+  [1623160, 'Proxies', 2026],
+  [1300968, 'The Hunger Games: Sunrise on the Reaping', 2026],
+  [1368337, 'The Odyssey', 2026],
+  [791523, 'Wildwood', 2026],
+] as const;

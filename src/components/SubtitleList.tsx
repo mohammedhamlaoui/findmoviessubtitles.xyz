@@ -226,6 +226,7 @@ export default function SubtitleList({
   const [selectedTypeKey, setSelectedTypeKey] = useState<'all' | 'standard' | 'hi'>('all');
   const [selectedSourceKey, setSelectedSourceKey] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(30);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   // Setup Dropdown option maps
@@ -578,11 +579,12 @@ export default function SubtitleList({
 
       {/* Subtitles Counter */}
       <p className={styles.countText}>
-        Showing {filteredSubtitles.length} of {subtitles.length} subtitles found
+        Showing {Math.min(visibleCount, filteredSubtitles.length)} of {filteredSubtitles.length} matching subtitles
       </p>
 
       {/* Subtitles List Table */}
       {filteredSubtitles.length > 0 ? (
+        <>
         <div className={styles.tableWrapper}>
           <table className={styles.subtitlesTable}>
             <thead>
@@ -597,7 +599,7 @@ export default function SubtitleList({
               </tr>
             </thead>
             <tbody>
-              {filteredSubtitles.map((sub, idx) => (
+              {filteredSubtitles.slice(0, visibleCount).map((sub, idx) => (
                 <tr key={idx}>
                   <td className={styles.langCell}>
                     <span className="badge badge-primary">{sub.language}</span>
@@ -729,6 +731,12 @@ export default function SubtitleList({
             </tbody>
           </table>
         </div>
+          {visibleCount < filteredSubtitles.length && (
+            <button type="button" className={styles.toggleBackBtn} onClick={() => setVisibleCount(count => count + 50)}>
+              Show more subtitles ({filteredSubtitles.length - visibleCount} remaining)
+            </button>
+          )}
+        </>
       ) : subtitles.length === 0 ? (
         <div className={styles.noResults}>
           <svg
@@ -761,8 +769,8 @@ export default function SubtitleList({
             </>
           ) : (
             <>
-              <h3>No subtitles found</h3>
-              <p>No subtitles were found for this content. Try another language or provider.</p>
+              <h3>No results to display</h3>
+              <p>Try another language or check again later.</p>
             </>
           )}
         </div>

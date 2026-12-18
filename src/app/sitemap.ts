@@ -1,3 +1,5 @@
+import { catalogPages, catalogPath } from '@/lib/catalog';
+import { featuredMovies } from '@/lib/featuredMovies';
 import { MetadataRoute } from 'next';
 import { 
   getPopularMovies, 
@@ -11,12 +13,15 @@ export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = new Set([
-    '/', '/search', '/search?q=popular', '/search?browse=top-rated',
-    '/search?browse=top-rated&type=movie', '/search?browse=top-rated&type=tv',
+    '/', ...featuredMovies.map(([id]) => `/title/movie/${id}`),
+    ...catalogPages.flatMap(page => [
+      catalogPath('popular', page), catalogPath('top-rated', page),
+      catalogPath('top-rated', page, 'movie'), catalogPath('top-rated', page, 'tv'),
+    ]),
   ]);
   const sources = [getPopularMovies, getPopularTVShows, getTopRatedMovies, getTopRatedTVShows];
   const pages = await Promise.allSettled(
-    sources.flatMap(source => Array.from({ length: 5 }, (_, i) => source(i + 1)))
+    sources.flatMap(source => catalogPages.map(page => source(page)))
   );
   for (const page of pages) {
     if (page.status === 'rejected') continue;

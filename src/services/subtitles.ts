@@ -79,7 +79,7 @@ function toRelativePath(urlStr: string): string {
 }
 
 function normalizeLanguageLabel(lang: string): string {
-  if (!lang) return 'English';
+  if (!lang?.trim()) return 'Unknown';
   const clean = lang.trim().toLowerCase().replace(/_/g, ' ');
   const matched = SUBTITLE_LANGUAGES.find(
     l => l.label.toLowerCase() === clean ||
@@ -109,6 +109,7 @@ export async function fetchUnifiedSubtitles({
   title: string;
   imdbId?: string;
   subtitles: UnifiedSubtitle[];
+  incomplete: boolean;
 }> {
   // 1. Fetch TMDB Details to get IMDb ID and proper Title/Name
   const details = await getMediaDetails(tmdbId, type);
@@ -127,6 +128,7 @@ export async function fetchUnifiedSubtitles({
   console.log(`[fetchUnifiedSubtitles] Searching subtitles for ${title} (IMDb: ${imdbId || 'None'}, TMDB: ${tmdbId}, Season: ${season}, Episode: ${episode}, Full Season: ${fullSeason}, Langs: ${languagesStr || 'ALL'})`);
 
   // 2. Query SubDL, SubSource & OpenSubtitles simultaneously
+  let incomplete = false;
   const subdlPromise = fetchSubdlSubtitles({
     imdb_id: imdbId,
     tmdb_id: tmdbId,
@@ -138,6 +140,7 @@ export async function fetchUnifiedSubtitles({
     full_season: fullSeason ? 1 : undefined,
     unpack: fullSeason ? 1 : undefined
   }).catch(err => {
+    incomplete = true;
     console.error('Error fetching SubDL subtitles:', err);
     return [];
   });
@@ -168,6 +171,7 @@ export async function fetchUnifiedSubtitles({
         fullSeason ? undefined : episode
       );
     } catch (err) {
+      incomplete = true;
       console.error('Error fetching SubSource subtitles:', err);
       return [];
     }
@@ -182,6 +186,7 @@ export async function fetchUnifiedSubtitles({
     season_number: season,
     episode_number: fullSeason ? undefined : episode
   }).catch(err => {
+    incomplete = true;
     console.error('Error fetching OpenSubtitles subtitles:', err);
     return [];
   });
@@ -389,6 +394,7 @@ export async function fetchUnifiedSubtitles({
   return {
     title,
     imdbId,
+    incomplete,
     subtitles: mergedList
   };
 }

@@ -37,6 +37,7 @@ export async function GET(request: Request) {
       season,
       episode: fullSeason ? undefined : episode,
       fullSeason,
+      incomplete: result.incomplete,
       subtitles: result.subtitles
     });
   } catch (error) {

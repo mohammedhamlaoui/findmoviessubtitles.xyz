@@ -23,6 +23,7 @@ export interface TMDBMedia {
 }
 
 export interface TMDBShowDetails extends TMDBMedia {
+  recommendations?: { results: TMDBMedia[] };
   genres: { id: number; name: string }[];
   runtime?: number; // movie
   episode_run_time?: number[]; // tv
@@ -73,19 +74,17 @@ export async function searchMedia(query: string, page = 1): Promise<TMDBMedia[]>
 
 export async function getMediaDetails(id: number, type: 'movie' | 'tv'): Promise<TMDBShowDetails | null> {
   const apiKey = getApiKey();
-  if (!apiKey) return getMockDetails(id, type);
-
-  try {
-    const res = await fetch(
-      `${TMDB_BASE_URL}/${type}/${id}?api_key=${apiKey}&append_to_response=external_ids`
-    );
-    if (!res.ok) throw new Error(`TMDB Details error: ${res.status}`);
-    const data = await res.json();
-    return data as TMDBShowDetails;
-  } catch (error) {
-    console.error(`Error fetching TMDB details for ${type} ${id}:`, error);
-    return null;
+  if (!apiKey) {
+    if (process.env.NODE_ENV === 'production') throw new Error('Movie catalog is unavailable');
+    return getMockDetails(id, type);
   }
+  const res = await fetch(
+    `${TMDB_BASE_URL}/${type}/${id}?api_key=${apiKey}&append_to_response=external_ids,recommendations`,
+    { next: { revalidate: 3600 } }
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`TMDB Details error: ${res.status}`);
+  return res.json();
 }
 
 export async function getSeasonDetails(tvId: number, seasonNumber: number) {
@@ -94,7 +93,8 @@ export async function getSeasonDetails(tvId: number, seasonNumber: number) {
 
   try {
     const res = await fetch(
-      `${TMDB_BASE_URL}/tv/${tvId}/season/${seasonNumber}?api_key=${apiKey}`
+      `${TMDB_BASE_URL}/tv/${tvId}/season/${seasonNumber}?api_key=${apiKey}`,
+      { next: { revalidate: 3600 } }
     );
     if (!res.ok) throw new Error(`TMDB Season error: ${res.status}`);
     return await res.json();
@@ -106,11 +106,11 @@ export async function getSeasonDetails(tvId: number, seasonNumber: number) {
 
 export async function getTrendingMedia(type: 'all' | 'movie' | 'tv' = 'all'): Promise<TMDBMedia[]> {
   const apiKey = getApiKey();
-  const fallback = () => getMockPopularList().filter(item => type === 'all' || item.media_type === type).slice(0, 12);
+  const fallback = () => process.env.NODE_ENV === 'production' ? [] : getMockPopularList().filter(item => type === 'all' || item.media_type === type).slice(0, 12);
   if (!apiKey) return fallback();
 
   try {
-    const res = await fetch(`${TMDB_BASE_URL}/trending/${type}/day?api_key=${apiKey}`);
+    const res = await fetch(`${TMDB_BASE_URL}/trending/${type}/day?api_key=${apiKey}`, { next: { revalidate: 1800 } });
     if (!res.ok) throw new Error(`TMDB Trending error: ${res.status}`);
     const data = await res.json();
     return (data.results || [])
@@ -230,7 +230,7 @@ export async function getPopularMovies(page = 1): Promise<TMDBMedia[]> {
   const apiKey = getApiKey();
   if (!apiKey) return [];
   try {
-    const res = await fetch(`${TMDB_BASE_URL}/movie/popular?api_key=${apiKey}&page=${page}`);
+    const res = await fetch(`${TMDB_BASE_URL}/movie/popular?api_key=${apiKey}&page=${page}`, { next: { revalidate: 3600 } });
     if (!res.ok) throw new Error(`TMDB error: ${res.status}`);
     const data = await res.json();
     return (data.results || []).map((item: Record<string, unknown>) => ({ ...item, media_type: 'movie' })) as TMDBMedia[];
@@ -244,7 +244,7 @@ export async function getPopularTVShows(page = 1): Promise<TMDBMedia[]> {
   const apiKey = getApiKey();
   if (!apiKey) return [];
   try {
-    const res = await fetch(`${TMDB_BASE_URL}/tv/popular?api_key=${apiKey}&page=${page}`);
+    const res = await fetch(`${TMDB_BASE_URL}/tv/popular?api_key=${apiKey}&page=${page}`, { next: { revalidate: 3600 } });
     if (!res.ok) throw new Error(`TMDB error: ${res.status}`);
     const data = await res.json();
     return (data.results || []).map((item: Record<string, unknown>) => ({ ...item, media_type: 'tv' })) as TMDBMedia[];
@@ -258,7 +258,7 @@ export async function getTopRatedMovies(page = 1): Promise<TMDBMedia[]> {
   const apiKey = getApiKey();
   if (!apiKey) return [];
   try {
-    const res = await fetch(`${TMDB_BASE_URL}/movie/top_rated?api_key=${apiKey}&page=${page}`);
+    const res = await fetch(`${TMDB_BASE_URL}/movie/top_rated?api_key=${apiKey}&page=${page}`, { next: { revalidate: 3600 } });
     if (!res.ok) throw new Error(`TMDB error: ${res.status}`);
     const data = await res.json();
     return (data.results || []).map((item: Record<string, unknown>) => ({ ...item, media_type: 'movie' })) as TMDBMedia[];
@@ -272,7 +272,7 @@ export async function getTopRatedTVShows(page = 1): Promise<TMDBMedia[]> {
   const apiKey = getApiKey();
   if (!apiKey) return [];
   try {
-    const res = await fetch(`${TMDB_BASE_URL}/tv/top_rated?api_key=${apiKey}&page=${page}`);
+    const res = await fetch(`${TMDB_BASE_URL}/tv/top_rated?api_key=${apiKey}&page=${page}`, { next: { revalidate: 3600 } });
     if (!res.ok) throw new Error(`TMDB error: ${res.status}`);
     const data = await res.json();
     return (data.results || []).map((item: Record<string, unknown>) => ({ ...item, media_type: 'tv' })) as TMDBMedia[];
@@ -282,10 +282,10 @@ export async function getTopRatedTVShows(page = 1): Promise<TMDBMedia[]> {
   }
 }
 
-export async function getBrowseMedia(mode: 'top-rated' | 'popular'): Promise<{ results: TMDBMedia[]; isDemo: boolean }> {
+export async function getBrowseMedia(mode: 'top-rated' | 'popular', page = 1): Promise<{ results: TMDBMedia[]; isDemo: boolean }> {
   const [movies, shows] = await Promise.all(mode === 'top-rated'
-    ? [getTopRatedMovies(), getTopRatedTVShows()]
-    : [getPopularMovies(), getPopularTVShows()]);
+    ? [getTopRatedMovies(page), getTopRatedTVShows(page)]
+    : [getPopularMovies(page), getPopularTVShows(page)]);
   const isDemo = movies.length === 0 || shows.length === 0;
   const samples = getMockPopularList();
   const results = [

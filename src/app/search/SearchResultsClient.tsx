@@ -4,10 +4,12 @@ import { useState } from 'react';
 import SearchBox from '@/components/SearchBox';
 import MediaCard from '@/components/MediaCard';
 import { TMDBMedia } from '@/services/tmdb';
-import type { BrowseMode } from '@/lib/catalog';
+import { type BrowseMode, catalogPages, catalogPath } from '@/lib/catalog';
 import styles from './page.module.css';
 
 interface SearchResultsClientProps {
+  page: number;
+  language?: string;
   initialResults: TMDBMedia[];
   query: string;
   initialType: 'all' | 'movie' | 'tv';
@@ -17,7 +19,7 @@ interface SearchResultsClientProps {
 }
 
 export default function SearchResultsClient({
-  initialResults,
+  page, language, initialResults,
   query,
   initialType,
   initialYear,
@@ -36,6 +38,17 @@ export default function SearchResultsClient({
     setPrevInitialYear(initialYear);
     setFilterType(initialType);
     setFilterYear(initialYear);
+  }
+
+  function pageLink(number: number) {
+    if (!browseMode) return '/search';
+    const extra = new URLSearchParams();
+    if (language) extra.set('languages', language);
+    if (filterYear !== 'all') extra.set('year', filterYear);
+    if (browseMode === 'popular' && filterType !== 'all') {
+      extra.set('filter', filterType);
+    }
+    return catalogPath(browseMode, number, filterType) + (extra.size ? `&${extra}` : '');
   }
 
   // Apply filters on the retrieved TMDB results
@@ -123,12 +136,13 @@ export default function SearchResultsClient({
         </aside>
 
         {/* Results Main Grid */}
-        <main className={styles.mainContent}>
-          <h2 className={styles.resultsTitle}>
+        <div className={styles.mainContent}>
+          <h1 className={styles.resultsTitle}>
             {browseMode === 'top-rated'
-              ? `Top Rated ${filterType === 'movie' ? 'Movies' : filterType === 'tv' ? 'TV Shows' : 'Movies & TV Shows'} of All Time`
-              : browseMode === 'popular' ? 'Popular Movies & TV Shows' : `Search results for "${query}"`}
-          </h2>
+              ? `Top Rated ${filterType === 'movie' ? 'Movie' : filterType === 'tv' ? 'TV Show' : 'Movie & TV Show'} Subtitles`
+              : browseMode === 'popular' ? 'Popular Movie & TV Subtitles' : query ? `Search results for "${query}"` : 'Search Movie & TV Subtitles'}
+            {browseMode && page > 1 && ` · Page ${page}`}
+          </h1>
           <p className={styles.resultsCount}>
             Found {filteredResults.length} matching titles
             {isDemo && <span className={styles.demoNotice}>Sample titles — live rankings are currently unavailable.</span>}
@@ -161,7 +175,17 @@ export default function SearchResultsClient({
               <p>Check the spelling, try searching by general words, or remove year filters.</p>
             </div>
           )}
-        </main>
+          {browseMode && (
+            <nav aria-label="Catalog pages" className={styles.pagination}>
+              {catalogPages.map(number => (
+                <a key={number} aria-current={page === number ? 'page' : undefined}
+                  href={pageLink(number)}>
+                  {number}
+                </a>
+              ))}
+            </nav>
+          )}
+        </div>
       </div>
     </div>
   );

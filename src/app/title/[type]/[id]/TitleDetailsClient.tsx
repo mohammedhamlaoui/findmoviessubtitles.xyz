@@ -35,6 +35,7 @@ interface TitleDetailsClientProps {
   details: TMDBShowDetails;
   initialEpisodes: Episode[];
   initialSubtitles: UnifiedSubtitle[];
+  initialIncomplete: boolean;
   initialLanguage?: string;
 }
 
@@ -44,6 +45,7 @@ export default function TitleDetailsClient({
   details,
   initialEpisodes,
   initialSubtitles,
+  initialIncomplete,
   initialLanguage,
 }: TitleDetailsClientProps) {
   const [isFavorite, setIsFavorite] = useState(false);
@@ -70,6 +72,7 @@ export default function TitleDetailsClient({
 
   // Subtitles states
   const [subtitles, setSubtitles] = useState<UnifiedSubtitle[]>(initialSubtitles);
+  const [incomplete, setIncomplete] = useState(initialIncomplete);
   const [loadingSubtitles, setLoadingSubtitles] = useState(false);
   const [subtitlesError, setSubtitlesError] = useState<string | null>(null);
   const [fullSeason, setFullSeason] = useState(false);
@@ -190,6 +193,7 @@ export default function TitleDetailsClient({
           throw new Error(data.error || 'Failed to fetch subtitles');
         }
 
+        setIncomplete(Boolean(data.incomplete));
         setSubtitles(data.subtitles || []);
       } catch (err) {
         console.error('Subtitles loading error:', err);
@@ -201,6 +205,12 @@ export default function TitleDetailsClient({
     }
     loadSubtitles();
   }, [id, type, selectedSeason, selectedEpisode, fullSeason, initialSubtitles, initialLanguage]);
+
+  const counts = new Map<string, number>();
+  for (const { language } of subtitles) {
+    if (language !== 'Unknown') counts.set(language, (counts.get(language) ?? 0) + 1);
+  }
+  const languages = [...counts].sort((a, b) => b[1] - a[1]);
 
   // Label for local storage history tracking in SubtitleList
   const mediaLabel = type === 'tv' 
@@ -215,21 +225,22 @@ export default function TitleDetailsClient({
         {/* Left Side: Poster */}
         <div className={styles.posterCol}>
           <div className={styles.posterWrapper}>
-            <Image
+            {details.poster_path && <Image
               src={posterUrl}
               alt={title}
               width={280}
               height={420}
               className={styles.poster}
-              priority
-            />
+              sizes="(max-width: 960px) 200px, 160px"
+              preload
+            />}
           </div>
         </div>
 
         {/* Right Side: Metadata Details */}
         <div className={styles.detailsCol}>
           <div className={styles.titleHeader}>
-            <h1 className={styles.title}>{title}</h1>
+            <h1 className={styles.title}>{title}{dateStr ? ` (${year})` : ''} Subtitles</h1>
             <button 
               onClick={toggleFavorite}
               className={`${styles.favoriteBtn} ${isFavorite ? styles.favorited : ''}`}
@@ -253,8 +264,6 @@ export default function TitleDetailsClient({
           </div>
 
           <div className={styles.metaRow}>
-            <span className={styles.metaItem}>{year}</span>
-            <span className={styles.metaSeparator}>&bull;</span>
             <span className={styles.metaItem}>
               {type === 'tv' ? 'TV Series' : 'Movie'}
             </span>
@@ -365,7 +374,17 @@ export default function TitleDetailsClient({
               <h2>{fullSeason ? 'Available Full Season Subtitles' : 'Available Subtitles'}</h2>
               {fullSeason && <span className={styles.titleBadge}>Full Season</span>}
             </div>
-            <p>Merged and deduplicated from SubDL, SubSource and OpenSubtitles</p>
+            {!loadingSubtitles && !subtitlesError && languages.length > 0 && (
+              <p>
+                {mediaLabel} · {languages.length} {languages.length === 1 ? 'language' : 'languages'} ·{' '}
+                {languages.slice(0, 6).map(([name, count]) => `${name} (${count})`).join(', ')}
+                {languages.length > 6 && ` and ${languages.length - 6} more`}
+              </p>
+            )}
+            {!loadingSubtitles && incomplete && !subtitlesError && (
+              <p role="status">Some sources are unavailable. Try again later for more results.</p>
+            )}
+            <p>Match the release name to your video file. H.I. indicates captions with sound cues.</p>
           </div>
 
           {loadingSubtitles ? (

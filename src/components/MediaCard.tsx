@@ -18,11 +18,12 @@ export default function MediaCard({ media }: MediaCardProps) {
   
   const posterUrl = getPosterUrl(media.poster_path, 'w500');
   const searchParams = useSearchParams();
-  const queryStr = searchParams.toString();
+  const language = searchParams.get('languages');
+  const queryStr = language && language !== 'all' ? new URLSearchParams({ languages: language }).toString() : '';
   const linkHref = `/title/${media.media_type}/${media.id}${queryStr ? `?${queryStr}` : ''}`;
 
   return (
-    <Link href={linkHref} className={styles.card}>
+    <Link prefetch={false} href={linkHref} className={styles.card}>
       <div className={styles.posterWrapper}>
         {media.poster_path ? (
           <Image
