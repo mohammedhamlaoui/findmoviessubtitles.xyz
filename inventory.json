@@ -589,9 +589,72 @@
     "10494": [
       "Perfect Blue",
       1998
+    ],
+    "157336": [
+      "Interstellar",
+      2014
+    ],
+    "27205": [
+      "Inception",
+      2010
+    ],
+    "155": [
+      "The Dark Knight",
+      2008
+    ],
+    "278": [
+      "The Shawshank Redemption",
+      1994
+    ],
+    "238": [
+      "The Godfather",
+      1972
+    ],
+    "680": [
+      "Pulp Fiction",
+      1994
+    ],
+    "105": [
+      "Back to the Future",
+      1985
+    ],
+    "1058424": [
+      "Hope",
+      2026
+    ],
+    "1058694": [
+      "Radical",
+      2023
+    ],
+    "106646": [
+      "The Wolf of Wall Street",
+      2013
+    ],
+    "1084244": [
+      "Toy Story 5",
+      2026
+    ],
+    "11": [
+      "Star Wars",
+      1977
+    ],
+    "1101383": [
+      "The End of Oak Street",
+      2026
+    ],
+    "11216": [
+      "Cinema Paradiso",
+      1988
     ]
   },
-  "changes": {},
+  "changes": {
+    "movie/157336": "2026-12-18",
+    "movie/27205": "2026-12-18",
+    "movie/155": "2026-12-18",
+    "movie/278": "2026-12-18",
+    "movie/238": "2026-12-18",
+    "movie/680": "2026-12-18"
+  },
   "empty": [],
   "checks": {
     "movie/157336": "2026-12-18",
@@ -627,6 +690,523 @@
     "movie/10494": "2026-12-18",
     "tv/1396/1/3": "2026-12-18",
     "tv/1396/1/4": "2026-12-18",
-    "tv/1396/1/5": "2026-12-18"
-  }
+    "tv/1396/1/5": "2026-12-18",
+    "movie/105": "2026-12-18",
+    "movie/1058424": "2026-12-18",
+    "movie/1058694": "2026-12-18",
+    "movie/106646": "2026-12-18",
+    "movie/1084244": "2026-12-18",
+    "movie/11": "2026-12-18",
+    "movie/1101383": "2026-12-18",
+    "movie/11216": "2026-12-18",
+    "tv/1396/5/1": "2026-12-18",
+    "tv/1396/5/2": "2026-12-18",
+    "tv/1396/1/6": "2026-12-18",
+    "tv/1396/1/7": "2026-12-18",
+    "tv/296244/1/1": "2026-12-18"
+  },
+  "genres": {
+    "940009": [
+      "Animation",
+      "Science Fiction",
+      "Crime",
+      "Mystery"
+    ],
+    "1417487": [
+      "Action",
+      "Drama"
+    ],
+    "157336": [
+      "Adventure",
+      "Drama",
+      "Science Fiction"
+    ],
+    "27205": [
+      "Action",
+      "Science Fiction",
+      "Crime"
+    ],
+    "155": [
+      "Action",
+      "Thriller",
+      "Crime"
+    ],
+    "278": [
+      "Drama",
+      "Crime"
+    ],
+    "238": [
+      "Drama",
+      "Crime"
+    ],
+    "680": [
+      "Thriller",
+      "Crime",
+      "Comedy"
+    ],
+    "105": [
+      "Adventure",
+      "Comedy",
+      "Science Fiction"
+    ],
+    "1058424": [
+      "Science Fiction",
+      "Mystery",
+      "Action"
+    ],
+    "1058694": [
+      "Drama"
+    ],
+    "106646": [
+      "Crime",
+      "Drama",
+      "Comedy"
+    ],
+    "1084244": [
+      "Animation",
+      "Family",
+      "Comedy",
+      "Adventure"
+    ],
+    "11": [
+      "Adventure",
+      "Action",
+      "Science Fiction"
+    ],
+    "1101383": [
+      "Science Fiction",
+      "Mystery",
+      "Thriller"
+    ],
+    "11216": [
+      "Drama",
+      "Romance"
+    ]
+  },
+  "seasonChecks": {
+    "1396": "2026-12-18"
+  },
+  "releases": {
+    "157336": {
+      "Arabic": [
+        "&gt;&gt;TRAILER&lt;&lt; Interstellar official warner bros. uk (2:55)",
+        "---&gt;TRAILER&lt;--- Interstellar Official Trailer 2 1080p-720p HD",
+        "--->TRAILER<--- Interstellar Official Trailer 2 1080p-720p HD",
+        "Blu-Ray 1080p-720p IMAX",
+        "Interstellar (2014)",
+        "Interstellar (2014)  [BluRay] [x265]  نسخة محسنة ❤️",
+        "Interstellar (2014) CAM ENG x264 AAC-CPG",
+        "Interstellar 2014 1080p & 720p",
+        "Interstellar 2014 1080p &amp; 720p",
+        "Interstellar 2014 1080p CEE Blu-ray 1080p AVC DTS-HD MA 5.1-HDCLUB",
+        "Interstellar 2014 2160p UHD Blu-ray Remux HDR10+ HEVC TrueHD 7.1-WiLDCAT",
+        "Interstellar 2014 BluRay IDX"
+      ],
+      "English": [
+        "2014 Interstellar-br720p-5.1-IMAXed lold",
+        "HDCAM.AC3.MULTi.x264-BladeBDP",
+        "Interstellar (2014) 1-3 DVDSCR x264 AAC ESub Naghmash",
+        "Interstellar (2014) 1080p Blu-Ray x264 DTSHD -DDR",
+        "Interstellar (2014) BD50 IMAX Bluray - Elite@m-hhdl",
+        "Interstellar (2014) BRRip",
+        "Interstellar (2014) Blu-ray 720p.x264 English",
+        "Interstellar (2014) DVD.US.Retail",
+        "Interstellar (2014) HQSCR x264 AC3-CPG",
+        "Interstellar (2014) Netflix Official English SDH Subtitles By ~ TDP",
+        "Interstellar (2014) Netflix Official Hindi Subtitles By ~ TDP",
+        "Interstellar (2014)-RARBG"
+      ],
+      "Farsi/Persian": [
+        "--->TRAILER<--- Interstellar 2014 Official Teaser",
+        "--->TRAILER<--- Interstellar Official Teaser 1",
+        "--->TRAILER<--- Interstellar Official Teaser Trailer",
+        "--->TRAILER<--- Interstellar Official Trailer 2",
+        "--->TRAILER<--- Interstellar Official Trailer 2 1080p-720p HD",
+        "--->TRAILER<--- Interstellar Official Trailer 3",
+        "--->TRAILER<--- Interstellar Trailer 2 (2014)",
+        "--->TRAILER<--- Interstellar Trailer#1",
+        "--->TRAILER<--- Interstellar Trailer#4",
+        "INTERSTELLAR Official Trailer # 4",
+        "Interstellar",
+        "Interstellar.2014.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-RARBG"
+      ],
+      "French": [
+        "Interstellar - Trailer - Official Warner Bros. UK",
+        "Interstellar 2014 IMAX (1080p x265 q22 FS86 Joy)",
+        "Interstellar 2014 IMAX 1080p BluRay HEVC x265 5.1 BONE (Z2)",
+        "Interstellar.2014.1080p.BluRay.FRA.AVC.DTS-HD.MA.5.1-WiHD",
+        "Interstellar.2014.1080p.READ.NFO.BluRay.x265-DAA",
+        "Interstellar.2014.2014.1080p.BluRay.x264.YIFY (Z2)",
+        "Interstellar.2014.25.fps.Fr",
+        "Interstellar.2014.720p.BluRay.x264.YIFY (Z2)",
+        "Interstellar.2014.DVDScr.XVID.AC3.HQ.Hive-CM8",
+        "Interstellar.2014.HDCAM.XviD-AC3-STINKBOMB",
+        "Interstellar.2014.IMAX.m720p.BluRay.x264-BiRD",
+        "Interstellar.2014.TS.XViD"
+      ],
+      "Hindi": [
+        "HindiSubtitleInterstellarNastologic",
+        "Interstellar_2014_Bluray_720p_AAC_HEVC_x265 ( 608MB ).Hindi",
+        "lnterstellar 2014 BluRay 720p  x264  YIFY"
+      ],
+      "Spanish": [
+        "Interstellar (2014) Bluray-2160p.5.es.srt",
+        "Interstellar (2014) Bluray-2160p.es.srt",
+        "Interstellar 2014 1080p BluRay x264 DTS-RBG",
+        "Interstellar 2014 DVDScr XVID AC3 HQ Hive-CM8",
+        "Interstellar 2014 HDCAM NEW SOURCE READNFO XVID AC3 ACAB",
+        "Interstellar.2014.1080p.BluRay.H264.AAC-RARBG",
+        "Interstellar.2014.1080p.BluRay.Remux.AVC.DTS-HD.MA.5.1-KRaLiMaRKo",
+        "Interstellar.2014.720p.BluRay.x264-DAA",
+        "Interstellar.2014.DVDSCR.XviD-EVO",
+        "Interstellar.2014.HDCAM.XviD-AC3-STINKBOMB",
+        "interstellar_spanish-1080497"
+      ]
+    },
+    "27205": {
+      "Arabic": [
+        "INCEPTION-2010-DVDRIP-JAMMO",
+        "INCEPTION.2010.DVDRIP.JAMMO",
+        "Inception",
+        "Inception (2010) - [Bluray-1080p]-1080p",
+        "Inception 2010",
+        "Inception 2010 720p BRRip x264-HDLiTE 2.84 GB",
+        "Inception 2010 BRRip 720p H264-3Li 2.64 GB",
+        "Inception 2010 BluRay 1080p DTS-HD 5.1",
+        "Inception 2010 DVDRIP. Jaybob",
+        "Inception 2010 DVDRip XviD MAXSPEED",
+        "Inception 2010 DVDRip XviD-MAXSPEED",
+        "Inception 2010 XviD DvDrip[Eng]-greenbud1969"
+      ],
+      "English": [
+        "3 Colours-Red DivX",
+        "A Release-Lounge H264",
+        "Blu-ray.Remux.1080p.VC-1.DTS-HD.MA.5.1-HDRemuX_eng",
+        "DVDR Bow",
+        "INCEPTION-2010-BluRay-720p-QEBS-AAC-MP4-PS3-FASM",
+        "INCEPTION_2010_BluRay_1080p_QEBS_AAC_MP4_PS3-FASM",
+        "Inception",
+        "Inception (2010)",
+        "Inception (2010) (Blu-ray)",
+        "Inception (2010) - Br-Rip",
+        "Inception (2010) - [Bluray-1080p][DTS-HD MA 5.1][x264]-Grym",
+        "Inception (2010) 720p BluRay x265 HEVC 366MB"
+      ],
+      "Farsi/Persian": [
+        "480p.TS.XviD-ViSiON-500MB",
+        "Inception",
+        "Inception 2010 DVDRip XviD-MAXSPEED",
+        "Inception 2010 DVDRip XviD-MAXSPEED-FXG-Noir",
+        "Inception 2010 DVDRip mkv.560MB.ShAaNiG.MAXSPEED",
+        "Inception 2010 DvDrip aXXo",
+        "Inception 2010 TS-CAM XVID-All Release",
+        "Inception Official trailer 3",
+        "Inception.1080p.720p.BluRay-CROSSBOW-REFiNED-scOrp-All Release",
+        "Inception.2010",
+        "Inception.2010.1080p.MA.WEB-DL.DDP5.1.H264-HHWEB",
+        "Inception.2010.480p.TS.XVID-VISION"
+      ],
+      "French": [
+        "Inception (2010) - [Bluray-1080p][DTS-HD MA 5.1][x264]-Grym",
+        "Inception (2010) DVDRip XviD-MAXSPEED",
+        "Inception 2010",
+        "Inception 2010 720p BluRay x264 AAC - Ozlem",
+        "Inception.1080p.BluRay.x264-REFiNED",
+        "Inception.2010.1080p.BluRay.DTS.x264-CtrlHD.fre",
+        "Inception.2010.1080p.BluRay.x264.DTS-WiKi",
+        "Inception.2010.1080p.WEB-DLx264",
+        "Inception.2010.DVDRip.AC3-ViSiON.French",
+        "Inception.2010.MULTi.1080p.BluRay.x264-FRENCH",
+        "Inception.2010.PAL.COMPLETE.DVDR-FwD",
+        "Inception.720p.BluRay.x264-CROSSBOW"
+      ],
+      "Spanish": [
+        "Inception DVDRiP XviD-ARROW",
+        "Inception RERiP DVDRiP XviD-ARROW Joined CDs",
+        "Inception.2010.1080p.BluRay.H264.AAC-RARBG.14.es.srt",
+        "Inception.2010.1080p.BluRay.H264.AAC-RARBG.es.srt",
+        "Inception.2010.DVDRip.AC3-ViSiON.Spanish",
+        "Inception.2010.DVDRip.XVID.AC3-lOVE",
+        "Inception.Making.of.2010.BluRay.720p.AC3.x264-for.HD-bits.ro"
+      ]
+    },
+    "155": {
+      "Arabic": [
+        "BATMAN-THE-DARK-KNIGHT-2008-1080p-QEBS-AAC-PS3-MP4-FASM",
+        "Batman The Dark Night SILVER DVD RIP",
+        "Batman.Collection[1989-2008]DvDrip-aXXo",
+        "Batman.The.Dark.Knight.2008.1080p.BluRay.x264.YIFY",
+        "Batman.the.Dark.Night.2008.DIRECTORS CUT.1080p.BluRay.x264.Dolby TrueHD 5.1-OMEGA",
+        "Dark.Knight.DVDRip.XviD-DoNE",
+        "The Dark Knight",
+        "The Dark Knight (2008)",
+        "The Dark Knight (2008) (1080p BluRay x265 HEVC 10bit AAC 5.1 Tigole)",
+        "The Dark Knight (2008) 720 - 1080p YIFY (YTS.MX)",
+        "The Dark Knight 2008 All Bluray",
+        "The Dark Knight 2008 BDRip H264 5.1 ch-SecretMyth Kingdom-Release"
+      ],
+      "English": [
+        "35mm Scan, 2:32:23 - The.Dark.Knight.2008.35mmScan.Grindhouse.HDR.1080p",
+        "4.A New Hope",
+        "BRrip-720p perfect for www.bagibagidoank.com",
+        "Batman The Dark Knight 2008 720p BRrip x264 KurdishAngel",
+        "Batman The Dark Knight 2008 DVDRip-aXXo",
+        "Batman The Dark Knight 2008-720p-BRrip-x264-KurdishAngel",
+        "Batman The Dark Knight KLAXXON",
+        "Batman The Dark Knight [2008]-720p-BRrip-x264-KurdishAngel",
+        "Batman The Dark Night SILVER DVD RIP",
+        "Batman.The.Dark.Knight.2008.1080p.BluRay.x264.YIFY",
+        "Batman: The Dark Knight (2008) DvDRip Eng aXXo",
+        "BatmanThe Dark Knight 2008 1080p BluRay"
+      ],
+      "Farsi/Persian": [
+        ".The Dark Knight.720p.1080p. Edited",
+        "BM.darkknght.1080p-Iran-Film",
+        "BatMan 01",
+        "Batman The Dark Knight 2008BluRay 1080p",
+        "DVD-R",
+        "Dark Knight 700 MB",
+        "HD-Rip",
+        "The Dark Knight",
+        "The Dark Knight (2008) (1080p BluRay x265 10bit Tigole).Farsi.Persian",
+        "The Dark Knight 2008",
+        "The Dark Knight 2008 BRRip 720p H264-3Li",
+        "The Dark Knight 2008 blu-ray 720p / 1080p"
+      ],
+      "French": [
+        "Batman The Dark Knight [2008] dvd rip nlx",
+        "D-Z0N3",
+        "The Dark Knight 2008 BRRip 720p H264-3Li",
+        "The Dark Knight 2008 DVDrip french SuBliZ",
+        "The Dark Knight de Christopher Nolan",
+        "The.Dark.Knight.2008.720p.BDRip.XviD.AC3-ViSiON",
+        "The.Dark.Knight.2008.BRRip.720p.H264-3Li",
+        "The.Dark.Knight.2008.REMUX.1080p.BluRay.TrueHD.5.1.VC-1-LEGi0N",
+        "The.Dark.Knight.2008.WEBRip.iTunes",
+        "The.Dark.Knight.720p.BluRay.x264-iNFAMOUS",
+        "The.Dark.Knight.DVDRip.XviD-DoNE"
+      ],
+      "Spanish": [
+        "Batman.The.Dark.Knight.PROPER.DVDSCR.XviD-contempt",
+        "El.Caballero.Oscuro.The.Dark.Knight.-.Escenas.IMAX.Parte1.es",
+        "The Dark Knight (2008)",
+        "The Dark Knight (2008) Bluray-2160p.es.srt",
+        "The Dark Knight 2008 BRRip 720p H264-3Li",
+        "The Dark S01E01 1080p AMZN RAWR",
+        "The Dark S01E02 1080p AMZN RAWR",
+        "The Dark S01E03 1080p AMZN RAWR",
+        "The Dark S01E04 1080p AMZN RAWR",
+        "The Dark S01E05 1080p AMZN RAWR",
+        "The Dark S01E06 1080p AMZN RAWR",
+        "The.Dark.Knight.2008.720p.BDRip.XviD.AC3-ViSiON"
+      ]
+    },
+    "278": {
+      "Arabic": [
+        "Bonus.2020.AMZN.WEB-DL-POWER",
+        "Shawshank Redemption.mp4",
+        "Shawshank.Redemption.1994",
+        "Standard Release",
+        "The Shawshank Redemption",
+        "The Shawshank Redemption (1994) 720p BRRip 1.15GB",
+        "The Shawshank Redemption (1994) أرجو الدعاء لوالداي بالرحمة ... وشكراً",
+        "The Shawshank Redemption 1080p BluRay x264-EbP",
+        "The Shawshank Redemption 1994",
+        "The Shawshank Redemption 1994 2160p UHD BluRay REMUX HDR HEVC DTS-HD MA 5 1-TRiToN",
+        "The Shawshank Redemption 1994 BRRip H264 5.1 ch-SecretMyth Kingdom-Release",
+        "The Shawshank Redemption 1994 BRRip H264 [ResourceRG]"
+      ],
+      "English": [
+        "ShawShank Redemption Eng BluRay 1080p MOVIEFULL-HD.COM - PertaMax",
+        "ShawShank Redemption Eng BluRay 720p MOVIEFULL-HD.COM - PerTamaX",
+        "Shawshank Redemption (1994) BluRay.US.Retail",
+        "Shawshank.Redemption.1080p.720p.BluRay-petala",
+        "Shawshank.Redemption.1994.DVDRip.Xvid.AC3-FLAWL3SS",
+        "ShawshankRedemptionENGTushar",
+        "Standard Release",
+        "The Shawshank Redemption",
+        "The Shawshank Redemption (1994)",
+        "The Shawshank Redemption (1994) (1080p BluRay x265 10bit Tigole)",
+        "The Shawshank Redemption (1994) Blu-ray",
+        "The Shawshank Redemption (1994) {imdb-tt0111161} [NF][WEBDL-1080p][EAC3 5.1][x264]-OzONE"
+      ],
+      "Farsi/Persian": [
+        "Shawshank Redemption (1994) BluRay.US.Retail.Farsi.Persian",
+        "Shawshank.Redemption.1994.BRRip.x264",
+        "The Shawshank Redemption (1994)",
+        "The Shawshank Redemption 1080p BluRay 12GB",
+        "The Shawshank Redemption 1994",
+        "The Shawshank Redemption 1994 1080p X264 YIFY",
+        "The Shawshank Redemption 1994 BluRay 1080p.720p.AC3 Subtitled by Gezenfon",
+        "The Shawshank Redemption.1994.DVDRip.Xvid.AC3-FLAWL3SS",
+        "The Shawshank Redeption 480.blueRay.ganool",
+        "The.Shawshank.Redemption.1994.1080p.x264.YIFY",
+        "The.Shawshank.Redemption.1994.720p",
+        "The.Shawshank.Redemption.1994.720p.BluRay.x264-SiNNERS"
+      ],
+      "French": [
+        "Les évadés.1080p.Blu-Ray.REMUX",
+        "Standard Release",
+        "The Shawshank Redemption 1994.720p.BRRip.x264.YIFY",
+        "The Shawshank Redemption[1994]DvDrip[Eng]-FXG",
+        "The.Shawshank.Redemption.1994.1080p.BluRay.DTS.x264.D-Z0N3",
+        "The.Shawshank.Redemption.1994.1080p.BluRay.x264-EbP",
+        "The.Shawshank.Redemption.1994.1080p.BluRay.x264.DTS-FGT.fra",
+        "The.Shawshank.Redemption.1994.1080p.x264.YIFY",
+        "The.Shawshank.Redemption.1994.2160p.UHD.BluRay.DTS-HD.MA.5.1.HDR.x265-W4NK3R",
+        "The.Shawshank.Redemption.1994.720p.BluRay.x264-SiNNERS",
+        "The.Shawshank.Redemption.1994.AC3.iNTERNAL.DVDRip.XviD-xCZ",
+        "The.Shawshank.Redemption.1994.Bluray.x264.anoXmous"
+      ],
+      "Spanish": [
+        "The Shawshank Redemption (1994)",
+        "The Shawshank Redemption (1994) 1080p",
+        "The Shawshank Redemption (1994) Bluray-2160p.tmp.es.srt",
+        "The.Shawshank.Redemption.1994.1080p.BluRay.x264.DTS-FGT",
+        "The.Shawshank.Redemption.1994.2160p.BluRay.x264.8bit.SDR.DTS-HD.MA.5.1-SWTYBLZ",
+        "The.Shawshank.Redemption.1994.720p.HDTV.MULTi.x264-NBS",
+        "The.Shawshank.Redemption.1994.BluRay.1080p.AC3.x264.dxva-EuReKA.Spanish",
+        "The.Shawshank.Redemption.1994.REMASTERED.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-FGT",
+        "The.Shawshank.Redemption.1994.REMASTERED.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-FGT-FOR",
+        "TheShawshankRedemption(1994)1080p"
+      ]
+    },
+    "238": {
+      "Arabic": [
+        "Original DVD Subtitle! IDX.",
+        "The Godfather",
+        "The Godfather  [Part 1-3]  axxo Collection",
+        "The Godfather (1972)",
+        "The Godfather (1972) (2160p BluRay x265 10bit HDR Tigole)",
+        "The Godfather - AMZN.WEB-DL",
+        "The Godfather I (1972) 1080p H.264 (itunes) ENG-ITA (moviesbyrizzo)",
+        "The Godfather I (1972) 2CD SD XviD from 1080p vers (moviesbyrizzo)",
+        "The Godfather I (1972) Al Pacino 2CD 40GB 1080p full Bluray extract (moviesbyrizzo)",
+        "The Godfather Part 1",
+        "The Godfather Trilogy (1972-1990) 35GB vers 1080p H.264 ENG-ITA (moviesbyrizzo)",
+        "The Godfather Trilogy Coppola Restoration BRRip H264 AAC"
+      ],
+      "English": [
+        "16mm Scan, Open Matte, 2:57:09",
+        "Coppola Restoration 1080p NORDiC BluRay-NOGROUP",
+        "Godfather, the (1972) RM4K (1080p BluRay x265 10bit Tigole) - Completely Reworked",
+        "The Godfather",
+        "The Godfather (1972)",
+        "The Godfather (1972) (1080p BluRay x265 afm72)",
+        "The Godfather (1972) (2160p BluRay x265 HEVC 10bit HDR AAC 5.1 Tigole)",
+        "The Godfather (1972) (4K version w/Restaurant Scene - 02:55:28 Runtime)",
+        "The Godfather (1972) (Blu-ray)",
+        "The Godfather (1972) (Commentary) (Blu-ray)",
+        "The Godfather (1972) 4K 2160p H.264 2CD TrueHD ENG-ITA-SPA (moviesbyrizzo)",
+        "The Godfather (1972) BRRip 720p"
+      ],
+      "Farsi/Persian": [
+        "Standard Release",
+        "THE GODFATHER",
+        "The Godfather 1972 720p BrRip x264 BOKUTOX YIFY",
+        "The Godfather I (1972) 1080p H.264 (itunes) ENG-ITA (moviesbyrizzo)",
+        "The Godfather I (1972) 2CD SD XviD from 1080p vers (moviesbyrizzo)",
+        "The Godfather Part I 1972 DvDrip[Eng]-greenbud1969",
+        "The Godfather Trilogy (1972-1990) 35GB vers 1080p H.264 ENG-ITA (moviesbyrizzo)",
+        "The Godfather Trilogy Coppola Restoration BRRip H264 AAC-SecretMyth Kingdom-Release",
+        "The Godfather.1972.720p",
+        "The Godfather.1972.BLURAY.720p",
+        "The.Godfather.1972",
+        "The.Godfather.1972.1080P.Bluray.Duble-mymoviz (1)"
+      ],
+      "French": [
+        "The Godfather (1972)",
+        "The Godfather - AMZN.WEB-DL",
+        "The Godfather 1972 2160p 4K UHD BluRay REMUX DV HDR HEVC TrueHD 5.1",
+        "The Godfather I (1972) 1080p H.264 (itunes) ENG-ITA (moviesbyrizzo)",
+        "The Godfather I (1972) 1080p H.264 ENG-ITA-SPA-FRE (moviesbyrizzo)",
+        "The Godfather I (1972) 2CD SD XviD from 1080p vers (moviesbyrizzo)",
+        "The Godfather Trilogy (1972-1990) 35GB vers 1080p H.264 ENG-ITA (moviesbyrizzo)",
+        "The.Godfather I HD DivX wwwiesbyrizzo.info",
+        "The.Godfather.1972.1080p.BluRay.x264.anoXmous_fre",
+        "The.Godfather.1972.REMASTERED.1080p.BluRay.x265-RARBG",
+        "The.Godfather.1972.iNTERNAL.AC3.DVDrip.XViD.TiDE",
+        "The.Godfather.Part.I.1972.720p.BluRay.x264-ESiR"
+      ],
+      "Spanish": [
+        "The Godfather (1972) Bluray-1080p.es.srt",
+        "The Godfather (1972) [2160p] [4K] [WEB] [5.1] [YTS.MX]",
+        "The Godfather - AMZN.WEB-DL",
+        "The Godfather Epic Uncensored Extended",
+        "The Godfather I (1972) 1080p H.264 (itunes) ENG-ITA (moviesbyrizzo)",
+        "The Godfather I (1972) 1080p H.264 ENG-ITA-SPA-FRE (moviesbyrizzo)",
+        "The Godfather I (1972) 2CD SD XviD from 1080p vers (moviesbyrizzo)",
+        "The Godfather Part 1 (1972)",
+        "The Godfather Trilogy (1972-1990) 35GB vers 1080p H.264 ENG-ITA (moviesbyrizzo)",
+        "The.Godfather I HD DivX wwwiesbyrizzo.info",
+        "The.Godfather.1972.720p.BRRip.XviD.AC3-ViSiON"
+      ]
+    },
+    "680": {
+      "Arabic": [
+        "Best for Pulp Pulp.Fiction.(1994).XviD.AC3-OBELiSCO",
+        "Pulp Fiction",
+        "Pulp Fiction (1994) 720p BRRip 1.25GB",
+        "Pulp Fiction 1994",
+        "Pulp Fiction 1994  720p  x264  MKV by RiddlerA",
+        "Pulp Fiction 1994 720p",
+        "Pulp Fiction 1994 BRRip [A Release-Lounge H264]",
+        "Pulp Fiction Blu-ray",
+        "Pulp Fiction KLAXXON perfect timing",
+        "Pulp.Fiction.1080p.x264.AC3-MGP",
+        "Pulp.Fiction.1080p.x264.AC3-MGP 12GB",
+        "Pulp.Fiction.1994"
+      ],
+      "English": [
+        "DVDRip DioXidE",
+        "Pulp Fiction",
+        "Pulp Fiction (1994)",
+        "Pulp Fiction (1994) (Blu-ray)",
+        "Pulp Fiction (1994) 1080p BluRay DTS x264-DON",
+        "Pulp Fiction (1994) 1080p x264 - Jalucian",
+        "Pulp Fiction (1994) 2160p x265 10bit FS95 Joy",
+        "Pulp Fiction (1994) 480p BRRip x264 AAC",
+        "Pulp Fiction (1994) 480p BRRip x264 AAC-",
+        "Pulp Fiction (1994) 480p BRRip x264 vineet",
+        "Pulp Fiction (1994) 720p BluRay AC3 x264 - AdiT",
+        "Pulp Fiction (corrected)"
+      ],
+      "Farsi/Persian": [
+        "01. Pulp Fiction (1994)",
+        "DVDRip DioXidE",
+        "MkvCage.com",
+        "Pulp Fiction (1994) POL v2 (1080p BluRay x265 HEVC 10bit AAC 5.1 Natty)",
+        "Pulp Fiction 1994 BRrip 720p x264.fa",
+        "Pulp Fiction 1994 dvdrip.fa",
+        "Pulp Fiction 1994DVDRipXvidAC3 5.1PER",
+        "Pulp Fiction Bluray 1080p 13 GIG full",
+        "Pulp Fiction [1994]DVDRip[Xvid]AC3 5.1[PER]",
+        "Pulp Fiction-persian",
+        "Pulp Fiction.1994.720p.BluRay.x264 persian by vahid",
+        "Pulp FictionEdited Rate"
+      ],
+      "French": [
+        "Pulp.Fiction.1994.1080p.BluRay",
+        "Pulp.Fiction.1994.2160p.UHD.BluRay.DTS-HD.MA.5.1.DoVi.HDR10.x265-W4NK3R",
+        "Pulp.Fiction.1994.720p.BRRip.XviD.AC3-ViSiON",
+        "Pulp.Fiction.1994.720p.BluRay.DTS.x264-ESiR",
+        "PulpFiction1994-French[Xsubt.com][0005126801]"
+      ],
+      "Spanish": [
+        "Pulp Fiction",
+        "Pulp Fiction (1994) Bluray-2160p.17.es.srt",
+        "Pulp Fiction (1994) Bluray-2160p.es.srt",
+        "Pulp Fiction (1995)",
+        "Pulp Fiction 29.970 FPS",
+        "Pulp-Fiction-1994-sub-spanish",
+        "Pulp.Fiction.1994.1080p.BluRay.DTS.x264-DON",
+        "Pulp.Fiction.1994.720p.BRRip.XviD.AC3-ViSiON",
+        "Pulp.Fiction.1994.720p.BrRip.x264.YIFY",
+        "pulp-fiction_spanish-12068",
+        "pulp-fiction_spanish-6121",
+        "pulp-fiction_spanish-8828"
+      ]
+    }
+  },
+  "refreshed": "2026-12-18T21:06:46.640805+00:00"
 }
