@@ -24,6 +24,33 @@ class InventoryTest(unittest.TestCase):
         update(self.db, 'movie/1', [{'language': 'Arabic'}])
         self.assertFalse(self.db['empty'])
 
+    def test_release_threshold_and_cleanup(self):
+        rows = [dict(language='Arabic', release_name=name) for name in
+                ['Film.WEB', 'Film.WEB', 'https://example.com', 'Film.HD']]
+        update(self.db, 'movie/1', rows)
+        self.assertEqual(self.db['releases']['1'], {})
+        update(self.db, 'movie/1', rows + [dict(language='Arabic', release_name='Film.BluRay')])
+        self.assertEqual(len(self.db['releases']['1']['Arabic']), 3)
+        update(self.db, 'movie/1', [])
+        self.assertFalse(self.db['releases']['1'])
+
+    def test_season_discovery(self):
+        def fake(path):
+            if path == 'trending':
+                return {'results': []}
+            if path.startswith('details?type=tv'):
+                return {'details': {'seasons': [{'season_number': 2, 'air_date': '2020-01-01'}]}}
+            if path.startswith('details/season'):
+                return {'episodes': [{'episode_number': 1, 'air_date': '2020-02-01'},
+                                     {'episode_number': 2, 'air_date': '2999-01-01'}]}
+            if path.endswith('season=2&episode=1'):
+                return {'incomplete': False, 'subtitles': [dict(fullSeason=False, release_name='Show S02E01')]}
+            return {'incomplete': True}
+        with patch.dict(update.__globals__, fetch=fake), patch('time.sleep'):
+            script['refresh'](self.db)
+        self.assertEqual(self.db['episodes'], [[1396, 2, 1]])
+        self.assertNotIn('tv/1396/2/2', self.db['attempts'])
+
     def test_episode_mismatch(self):
         row = dict(fullSeason=False, release_name='Test S01E02')
         update(self.db, 'tv/1396/1/1', [row])

@@ -28,6 +28,19 @@ def update(db, key, rows):
             db['changes'][key] = TODAY
             for label in set(labels) ^ set(previous):
                 db['changes']['language/' + label] = TODAY
+        # Publish only short release labels, never provider download links.
+        releases = {}
+        for label in labels:
+            names = sorted({row['release_name'].strip() for row in rows
+                            if row['language'] == label and isinstance(row.get('release_name'), str)
+                            and 4 <= len(row['release_name'].strip()) <= 150
+                            and '://' not in row['release_name']})
+            if len(names) >= 3:
+                releases[label] = names[:12]
+        prior = db.setdefault('releases', {}).get(raw_id, {})
+        if prior != releases:
+            db['changes'][key] = TODAY
+        db['releases'][raw_id] = releases
         db['movies'][raw_id] = labels
         if rows and key in db['empty']:
             db['empty'].remove(key)
@@ -72,21 +85,42 @@ def refresh(db):
              and str(f['id']) not in db['movies']]
     episodes = [f'tv/1396/1/{n}' for n in range(1, 8)] + [f'tv/{i}/1/1' for i in series if i != '1396']
     episodes.sort(key=lambda k: attempts.get(k, checks.get(k, '')))
-    batch = list(dict.fromkeys(fresh[:2] + known[:6] + pool[:4] + episodes[:3]))
+    genres = db.setdefault('genres', {})
+    # Refresh a rotating series, including premieres beyond the first season.
+    schedule = db.setdefault('seasonChecks', {})
+    if series:
+        show_id = min(series, key=lambda i: schedule.get(i, ''))
+        schedule[show_id] = TODAY
+        try:
+            show = fetch('details?type=tv&id=' + show_id)['details']
+            aired = [s for s in show.get('seasons', []) if s['season_number'] > 0
+                     and s.get('air_date') and s['air_date'] <= TODAY]
+            if aired:
+                number = max(s['season_number'] for s in aired)
+                season = fetch(f'details/season?tvId={show_id}&seasonNumber={number}')
+                candidates = [f"tv/{show_id}/{number}/{ep['episode_number']}" for ep in season['episodes']
+                              if ep.get('air_date') and ep['air_date'] <= TODAY and ep['episode_number'] > 0]
+                candidates.sort(key=lambda k: attempts.get(k, ''), reverse=False)
+                episodes = candidates[:2] + episodes
+        except (KeyError, ValueError, subprocess.CalledProcessError):
+            print('Season discovery unavailable for', show_id)
+    unseen = [k for k in pool if k.split('/')[1] not in db['movies']]
+    batch = list(dict.fromkeys(fresh[:2] + known[:6] + unseen[:8] + episodes[:5]))
     success = 0
     for key in batch:
         kind, ident, *numbers = key.split('/')
         attempts[key] = TODAY
         try:
-            if numbers and [int(ident), 1, 1] not in db['episodes'] and ident != '1396':
+            if numbers == ['1', '1'] and [int(ident), 1, 1] not in db['episodes'] and ident != '1396':
                 season = fetch(f'details/season?tvId={ident}&seasonNumber=1')
                 if not any(ep['episode_number'] == 1 for ep in season['episodes']):
                     continue
-            if kind == 'movie' and ident not in db['movies'] and ident not in db['extra']:
+            if kind == 'movie' and ident not in genres:
                 film = fetch('details?type=movie&id=' + ident)['details']
                 year = (film.get('release_date') or '')[:4]
                 if not year.isdigit() or not film.get('title'):
                     continue
+                genres[ident] = [g['name'] for g in film.get('genres', [])]
                 db['extra'][ident] = [film['title'], int(year)]
             query = f'subtitles?type={kind}&id={ident}'
             if numbers:
@@ -103,6 +137,7 @@ def refresh(db):
             time.sleep(8)
     if not success:
         raise RuntimeError('No complete responses. Snapshot unchanged.')
+    db['refreshed'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     return db
 
 

@@ -1,3 +1,4 @@
+import { Browse } from './collections';
 import { featuredMovies } from '@/lib/featuredMovies';
 import Link from 'next/link';
 import { Metadata } from 'next';
@@ -11,7 +12,7 @@ import styles from './page.module.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Movie & TV Show Subtitles | Find Movies Subtitles' },
+  title: { absolute: 'Download Free Movie & TV Subtitles | Find Movies Subtitles' },
   description: 'Find subtitles by movie title or TV episode. Compare languages, release names and hearing-impaired captions before choosing a download.',
   alternates: {
     canonical: '/'
@@ -62,6 +63,7 @@ export default async function Home() {
       />
 
       {/* SubDL-Style Edge-to-Edge Hero with Random TMDB Backdrop & Gradient */}
+      {!initialBackdrop && <h1 className="container">Download free movie and TV show subtitles</h1>}
       {initialBackdrop && (
         <HeroSection
           initialBackdrop={initialBackdrop}
@@ -84,6 +86,10 @@ export default async function Home() {
           <Link className="browseLink" href="/search?browse=top-rated">Browse top-rated movies and TV shows →</Link>
         </section>
 
+      <section className={styles.latestSection}>
+        <h2>Browse subtitles by genre, year or language</h2>
+        <Browse />
+      </section>
       {trending.length > 0 && <section className={styles.trendingSection}>
         <div className={styles.sectionHeader}>
           <h2>Popular Titles</h2>

@@ -78,7 +78,7 @@ export default function HeroSection({
       {/* Centered Hero Content */}
       <div className={styles.heroContent}>
         <h1 className={styles.heroTitle}>
-          Find movie and TV show subtitles
+          Download free movie and TV show subtitles
         </h1>
         <p className={styles.heroSubtitle}>
           Compare languages and releases for your video

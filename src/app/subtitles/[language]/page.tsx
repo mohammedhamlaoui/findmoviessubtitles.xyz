@@ -28,8 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LanguagePage({ params }: Props) {
   const { name, path, slug, films, tip } = await collection((await params).language);
-  const { inventory, collections } = await getCatalog();
-  const items = films.map(([id, title, year]) => ({ title, year, href: `/title/movie/${id}?languages=${slug}` }));
+  const { inventory, collections, tracks } = await getCatalog();
+  const items = films.map(([id, title, year]) => ({ title, year, href: tracks.find(t => t.id === id && t.slug === slug)?.path ?? `/title/movie/${id}?languages=${slug}` }));
   const schema = {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${name} Movie Subtitles`,
     url: SITE_CONFIG.url + path, mainEntity: { '@type': 'ItemList', numberOfItems: items.length,

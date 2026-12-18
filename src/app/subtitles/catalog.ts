@@ -4,6 +4,8 @@ import { featuredMovies } from '@/lib/featuredMovies';
 import seed from '@/lib/subtitleInventory.json';
 
 type Inventory = {
+  releases?: Record<string, Record<string, string[]>>;
+  genres?: Record<string, string[]>;
   checked: string;
   movies: Record<string, string[]>;
   episodes: number[][];
@@ -25,7 +27,9 @@ async function readInventory(): Promise<Inventory> {
         if (data.checked && data.changes && data.checks && Array.isArray(data.empty) &&
           data.archive.every(path => /^(movie|tv)\/[1-9]\d*$/.test(path)) &&
           data.episodes.every(row => row.length === 3 && row.every(n => Number.isSafeInteger(n) && n > 0)) &&
-          Object.values(data.movies).every(Array.isArray) && data.extra) return data;
+          Object.values(data.movies).every(Array.isArray) && data.extra) {
+          return { ...data, releases: { ...seed.releases, ...data.releases } };
+        }
       }
     } catch { console.warn('Using bundled subtitle inventory'); }
   }
@@ -42,5 +46,10 @@ export const getCatalog = cache(async () => {
     slug, name, tip, path: `/subtitles/${slug}`,
     films: films.filter(([id]) => inventory.movies[id]?.includes(name)),
   }));
-  return { inventory, collections, checkedEpisodes: inventory.episodes };
+  const tracks = collections.flatMap(({ slug, name, tip, films }) => films.flatMap(([id,title,year]) => {
+    const names = inventory.releases?.[id]?.[name];
+    if (!Array.isArray(names) || names.length < 3 || !names.every(n => typeof n === 'string')) return [];
+    return [{ id, title, year, slug, name, tip, names, path: '/title/movie/' + id + '/' + slug + '-subtitles' }];
+  }));
+  return { tracks, films, inventory, collections, checkedEpisodes: inventory.episodes };
 });

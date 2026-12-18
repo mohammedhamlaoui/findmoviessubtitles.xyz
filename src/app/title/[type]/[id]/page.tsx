@@ -1,4 +1,6 @@
 import { cache } from 'react';
+import { getCatalog } from '@/app/subtitles/catalog';
+import { shelves } from '@/app/collections';
 import { languages as supportedLanguages } from '@/lib/discovery';
 import { featuredMovies } from '@/lib/featuredMovies';
 import type { Metadata } from 'next';
@@ -109,6 +111,10 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
       typeof languages === 'string' && languages && languages !== 'all' ? languages : undefined),
   ]);
   const initialEpisodes: Episode[] = seasonData?.episodes || [];
+  const tracks = type === 'movie' ? (await getCatalog()).tracks.filter(t => t.id === parsedId) : [];
+  const matches = type === 'movie' ? (await shelves()).filter(s =>
+    s.items.some(item => item.href === '/title/movie/' + parsedId)) : [];
+  const releases = new Set(inventory.subtitles.map(row => row.release_name).filter(Boolean));
   const { recommendations, ...clientDetails } = details;
   const related = (recommendations?.results ?? [])
     .filter(item => item.id !== parsedId && item.media_type === type && (item.title || item.name))
@@ -202,6 +208,18 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
         initialLanguage={typeof languages === 'string' ? languages : undefined}
       />
 
+      {type === 'movie' && <section className="container discovery">
+        <h2>Matching subtitles for {title}</h2>
+        {releases.size > 0 && <p>{inventory.incomplete ? 'Partial results · ' : ''}{releases.size} distinct release names in these results · {new Set(inventory.subtitles.map(row => row.language)).size} languages · {inventory.subtitles.filter(row => row.hi).length} tracks marked H.I.</p>}
+        <p>Match the year {details.release_date?.slice(0,4)} and video source first. A different cut can fall out of sync after a scene change.</p>
+        <nav className="discoveryNav">
+          <Link href="/tools/subtitle-file-matcher">Compare filenames</Link>
+          <Link href="/tools/subtitle-sync">Adjust timing</Link>
+          <Link href="/guides/sdh-vs-forced-subtitles">Choose a caption type</Link>
+          {tracks.map(t => <Link prefetch={false} key={t.path} href={t.path}>{t.name} releases</Link>)}
+          {matches.map(s => <Link prefetch={false} key={s.path} href={s.path}>{s.title}</Link>)}
+        </nav>
+      </section>}
       <nav className="container discoveryNav" aria-label="Subtitle collections">
         <Link prefetch={false} href="/subtitles">Browse by language</Link>
         <Link prefetch={false} href="/tools">Free subtitle tools</Link>

@@ -1,3 +1,4 @@
+import { shelves } from './collections';
 import { tools } from './tools/catalog';
 import { guides } from './guides/topics';
 import { getCatalog } from './subtitles/catalog';
@@ -32,6 +33,7 @@ export async function renderMap(group: Group) {
   const add = (path: string, modified?: string) => paths.set(path, modified);
   if (group === 'pages') {
     add('/');
+    for (const shelf of await shelves()) add(shelf.path);
     trust.forEach(item => add('/' + item.slug));
     for (const page of catalogPages) {
       add(catalogPath('popular', page));
@@ -41,9 +43,10 @@ export async function renderMap(group: Group) {
     add('/' + group);
     for (const item of group === 'guides' ? guides : tools) add('/' + group + '/' + item.slug);
   } else {
-    const { inventory, collections, checkedEpisodes } = await getCatalog();
+    const { inventory, collections, checkedEpisodes, tracks } = await getCatalog();
     if (group === 'languages') {
       add('/subtitles');
+      for (const track of tracks) add(track.path, inventory.changes['movie/' + track.id]);
       for (const item of collections) {
         if (item.films.length >= 3) add(item.path, inventory.changes['language/' + item.name]);
       }
