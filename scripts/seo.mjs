@@ -96,10 +96,18 @@ await panel('Production sitemap', async () => {
   await Promise.all(Array.from({length:3},async ()=>{
     while(queue.length) {
       const path=queue.shift();
-      try {
-        const res=await fetch(base+path,{method:'HEAD',redirect:'manual',signal:AbortSignal.timeout(10000)});
-        if (!res.ok) failures.push([path,res.status]);
-      } catch { failures.push([path,'Request failed']); }
+      for (let attempt=0; attempt<3; attempt++) {
+        try {
+          const res=await fetch(base+path,{method:'HEAD',redirect:'manual',signal:AbortSignal.timeout(6000)});
+          if (res.ok) break;
+          if (res.status < 500 || attempt === 2) {
+            failures.push([path,res.status]);
+            break;
+          }
+        } catch {
+          if (attempt === 2) failures.push([path,'Request failed after 3 attempts']);
+        }
+      }
     }
   }));
   table('Navigation · '+sample.size+' paths checked, '+failures.length+' need review',['Path','HTTP'],failures);

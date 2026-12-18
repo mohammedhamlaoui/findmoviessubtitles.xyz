@@ -20,7 +20,8 @@ type Inventory = {
 async function readInventory(): Promise<Inventory> {
   if (process.env.VERCEL_ENV === 'production') {
     try {
-      const response = await fetch('https://raw.githubusercontent.com/mohammedhamlaoui/findmoviessubtitles.xyz/catalog-data/inventory.json',
+      // Separate the release-aware catalog from cached pre-expansion snapshots.
+      const response = await fetch('https://raw.githubusercontent.com/mohammedhamlaoui/findmoviessubtitles.xyz/catalog-data/inventory.json?schema=2',
         { next: { revalidate: 3600 }, signal: AbortSignal.timeout(3500) });
       if (response.ok) {
         const data: Inventory = await response.json();
