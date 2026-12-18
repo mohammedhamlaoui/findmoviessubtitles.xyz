@@ -9,7 +9,7 @@ export default function Footer() {
         <div className={styles.left}>
           <p className={styles.brand}>{SITE_CONFIG.domain}</p>
           <nav aria-label="Subtitle resources">
-            <Link href="/subtitles" className={styles.link}>Languages</Link> · <Link href="/guides" className={styles.link}>Subtitle guides</Link>
+            <Link href="/subtitles" className={styles.link}>Languages</Link> · <Link href="/guides" className={styles.link}>Subtitle guides</Link> · <Link href="/tools" className={styles.link}>Free tools</Link>
           </nav>
           <p className={styles.copy}>
             &copy; {new Date().getFullYear()} {SITE_CONFIG.domain}. All rights reserved.

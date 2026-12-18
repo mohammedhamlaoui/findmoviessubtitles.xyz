@@ -1,3 +1,4 @@
+import { tools } from '@/app/tools/catalog';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { guides } from '../topics';
@@ -28,5 +29,7 @@ export default async function Guide({ params }: Props) {
       <h2>{i + 1}. {heading}</h2><p>{body}</p>
     </section>)}
     <Link href={item.href} className="browseLink">{item.link} →</Link>
+    {tools.filter(tool => tool.guide === item.slug).map(tool =>
+      <Link className="browseLink" key={tool.slug} href={'/tools/' + tool.slug}>Open {tool.name} →</Link>)}
   </article>;
 }

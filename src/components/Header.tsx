@@ -34,6 +34,7 @@ export default function Header() {
             <Link href="/search?browse=top-rated&type=tv" className={styles.navLink}>
               TV Shows
             </Link>
+            <Link href="/tools" className={styles.navLink}>Tools</Link>
             <button
               onClick={() => setPanelOpen(true)}
               className={styles.historyBtn}

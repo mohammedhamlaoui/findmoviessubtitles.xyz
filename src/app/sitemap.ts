@@ -1,3 +1,4 @@
+import { tools } from './tools/catalog';
 import { guides } from './guides/topics';
 import { collections, checkedEpisodes } from './subtitles/catalog';
 import { episodePath } from '@/lib/discovery';
@@ -16,7 +17,8 @@ export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = new Set([
-    '/', '/guides', ...guides.map(item => `/guides/${item.slug}`),
+    '/', '/tools', ...tools.map(tool => `/tools/${tool.slug}`),
+    '/guides', ...guides.map(item => `/guides/${item.slug}`),
     '/subtitles', ...collections.filter(item => item.films.length >= 3).map(item => item.path),
     ...checkedEpisodes.map(([id, season, episode]) => episodePath(id, season, episode)),
     ...checkedEpisodes.map(([id]) => `/title/tv/${id}`),

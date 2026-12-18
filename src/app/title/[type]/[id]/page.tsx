@@ -197,6 +197,7 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
 
       <nav className="container discoveryNav" aria-label="Subtitle collections">
         <Link prefetch={false} href="/subtitles">Browse by language</Link>
+        <Link prefetch={false} href="/tools">Free subtitle tools</Link>
         {collections.filter(item => inventory.subtitles.some(row => row.language === item.name)).map(item =>
           <Link prefetch={false} key={item.slug} href={item.path}>{item.name} subtitles</Link>)}
         {type === 'tv' && details.seasons?.filter(s => s.season_number > 0 && s.episode_count > 0).map(s =>
