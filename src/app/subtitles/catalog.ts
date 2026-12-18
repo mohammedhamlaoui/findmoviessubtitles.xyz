@@ -18,11 +18,14 @@ type Inventory = {
 };
 
 async function readInventory(): Promise<Inventory> {
-  if (process.env.VERCEL_ENV === 'production') {
-    try {
-      // Separate the release-aware catalog from cached pre-expansion snapshots.
-      const response = await fetch('https://raw.githubusercontent.com/mohammedhamlaoui/findmoviessubtitles.xyz/catalog-data/inventory.json?schema=2',
-        { next: { revalidate: 3600 }, signal: AbortSignal.timeout(3500) });
+  if (process.env.NODE_ENV === 'production') {
+    // Branch URLs on the raw CDN can lag behind a successful workflow.
+    for (const url of [
+      'https://api.github.com/repos/mohammedhamlaoui/findmoviessubtitles.xyz/contents/inventory.json?ref=catalog-data',
+      'https://raw.githubusercontent.com/mohammedhamlaoui/findmoviessubtitles.xyz/catalog-data/inventory.json',
+    ]) try {
+      const response = await fetch(url, { headers: { Accept: 'application/vnd.github.raw+json' },
+        next: { revalidate: 3600 }, signal: AbortSignal.timeout(3500) });
       if (response.ok) {
         const data: Inventory = await response.json();
         if (data.checked && data.changes && data.checks && Array.isArray(data.empty) &&
@@ -32,7 +35,7 @@ async function readInventory(): Promise<Inventory> {
           return { ...data, releases: { ...seed.releases, ...data.releases } };
         }
       }
-    } catch { console.warn('Using bundled subtitle inventory'); }
+    } catch { console.warn('Subtitle inventory source unavailable'); }
   }
   return seed as unknown as Inventory;
 }
