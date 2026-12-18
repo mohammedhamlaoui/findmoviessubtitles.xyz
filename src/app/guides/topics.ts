@@ -44,4 +44,49 @@ export const guides = [
       ['Check the direction', 'Preview a line containing punctuation and numbers. Enable right-to-left layout if available. Avoid reversing the text by hand, which can break playback in other players.'],
     ], href: '/subtitles/arabic', link: 'Find Arabic subtitles',
   },
+  {
+    slug: 'sdh-vs-forced-subtitles', title: 'SDH, forced or dialogue subtitles?',
+    intro: 'A track can have the right language and still skip most of the dialogue. First decide what you need to read.',
+    steps: [
+      ['Listen for sound cues', 'A hearing-impaired or SDH track may include [doorbell rings] and identify who speaks offscreen. Look for H.I. in the results.'],
+      ['Check selected lines', 'A forced track might translate only a sign or a brief exchange in another language. Long gaps can be intentional. For every conversation, choose a full dialogue track.'],
+      ['Compare three scenes', 'Check a conversation, a quiet scene with background sounds and a scene with on-screen text. Pick the track that covers what you need.'],
+    ], href: '/subtitles/english', link: 'Browse English captions',
+  },
+  {
+    slug: 'subtitle-files-smart-tv', title: 'How to load external subtitles on a smart TV',
+    intro: 'If a TV plays the video but offers no subtitle track, test the filename and file format separately.',
+    steps: [
+      ['Start with a simple pair', 'Put Harbor.mp4 and Harbor.srt in one folder on a USB drive. Extract archives first and check that the subtitle was not saved as Harbor.srt.txt.'],
+      ['Test the TV player', 'Open the movie from the TV media player and look for the subtitle menu. Restart playback after renaming files so the player can discover the track.'],
+      ['Isolate the problem', 'Try the same pair on a computer. If it works there, check the TV model’s supported subtitle formats and character sets. Try a UTF-8 copy if the text looks wrong.'],
+    ], href: '/tools/subtitle-encoding-fixer', link: 'Make a UTF-8 copy',
+  },
+  {
+    slug: 'season-pack-episode-files', title: 'Match a subtitle season pack to TV episodes',
+    intro: 'A season archive may contain several versions of each episode. Sort by episode number before comparing release names.',
+    steps: [
+      ['Organize the files', 'Extract the captions into a separate folder. Keep the original ZIP so you can recover the original names after renaming.'],
+      ['Read both numbers', 'S02E04 and 2x04 both describe season two, episode four. S04E02 is a different episode. Watch out for specials and double episodes that change the numbering.'],
+      ['Match the release', 'Compare WEB-DL, BluRay and the release group. Check a line after the recap and another near the end. Save a renamed copy beside the episode once the timing is right.'],
+    ], href: '/tools/subtitle-file-matcher', link: 'Compare filenames',
+  },
+  {
+    slug: 'srt-vs-webvtt', title: 'SRT or WebVTT for a web video?',
+    intro: 'SRT is common for local files. WebVTT is designed for timed text tracks in web video players.',
+    steps: [
+      ['Inspect the first cue', 'SRT uses 00:00:02,450 for a timestamp. A WebVTT file begins with WEBVTT and uses 00:00:02.450. Renaming the extension alone leaves the old syntax.'],
+      ['Convert a copy', 'Use a plain SRT file with a blank line between captions. Check the first and last cues in the output, especially if the source contains formatting.'],
+      ['Check delivery', 'Serve the VTT file as text/vtt and select the intended language track. If the track is missing, verify that the browser can load the file and that the URL points to captions.'],
+    ], href: '/tools/srt-to-vtt', link: 'Convert SRT to WebVTT',
+  },
+  {
+    slug: 'subtitle-file-not-showing', title: 'Why an SRT file opens but shows no subtitles',
+    intro: 'A loaded track can appear blank when the first cue comes much later, the wrong track is selected or the file contains invalid timing.',
+    steps: [
+      ['Check the first timestamp', 'Open a copy in a text editor. If the first cue starts at 00:08:15,000, skip to eight minutes and fifteen seconds before deciding the track is broken.'],
+      ['Inspect the file structure', 'Look for a start time, an arrow, an end time and a line of dialogue. A blank line separates cues. A page of HTML means the download saved a webpage.'],
+      ['Select the external track', 'If an embedded track is already active, switch to the file you loaded. Check subtitle visibility and contrast. Test another player to isolate the issue.'],
+    ], href: '/guides/add-subtitles-vlc', link: 'Load an SRT file in VLC',
+  },
 ];

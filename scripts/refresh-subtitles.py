@@ -1,44 +1,111 @@
-"""Refresh public catalog evidence without replacing good data on provider errors."""
+"""Incrementally refresh public metadata. No provider credentials or file downloads."""
 import datetime
 import json
-from pathlib import Path
 import re
 import subprocess
 import time
+from pathlib import Path
 
-root = Path(__file__).resolve().parents[1]
-output = root / 'src/lib/subtitleInventory.json'
-movies = re.findall(r"^  \[(\d+),", (root / 'src/lib/featuredMovies.ts').read_text(encoding='utf8'), re.M)
-episodes = [(1396, 1, n) for n in range(1, 8)]
-
-
-def lookup(query):
-    url = 'https://www.findmoviesubtitles.com/api/subtitles?' + query
-    for wait in (0, 65):
-        time.sleep(wait)
-        result = json.loads(subprocess.check_output(['curl', '-fsS', '--max-time', '35', url]))
-        if result.get('incomplete') is False or ('type=tv' in query and result.get('subtitles')):
-            time.sleep(3)
-            return result['subtitles']
-    raise RuntimeError('Incomplete provider results. Existing snapshot preserved.')
+OUTPUT = Path(__file__).resolve().parents[1] / 'src/lib/subtitleInventory.json'
+BASE = 'https://www.findmoviesubtitles.com/api/'
+TODAY = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 
 
-def check_episodes():
-    checked = []
-    for show, season, episode in episodes:
-        rows = lookup(f'id={show}&type=tv&season={season}&episode={episode}')
-        pattern = rf'(?i)S0*{season}E0*{episode}(?!\d)'
-        if any(not row['fullSeason'] and re.search(pattern, row['release_name']) for row in rows):
-            checked.append([show, season, episode])
-        elif not rows:
-            raise RuntimeError('No episode inventory. Recheck before refreshing.')
-    return checked
+def fetch(path):
+    raw = subprocess.check_output(['curl', '-fsS', '--max-time', '35', BASE + path])
+    return json.loads(raw)
+
+
+def update(db, key, rows):
+    """Use only complete provider responses. Track content changes separately from checks."""
+    kind, raw_id, *numbers = key.split('/')
+    ident = int(raw_id)
+    if kind == 'movie':
+        labels = sorted({row['language'] for row in rows if row['language'] in
+                         ('English', 'French', 'Arabic', 'Spanish', 'Hindi', 'Farsi/Persian')})
+        previous = db['movies'].get(raw_id, [])
+        if set(labels) != set(previous):
+            db['changes'][key] = TODAY
+            for label in set(labels) ^ set(previous):
+                db['changes']['language/' + label] = TODAY
+        db['movies'][raw_id] = labels
+        if rows and key in db['empty']:
+            db['empty'].remove(key)
+        if not rows and key not in db['empty']:
+            db['empty'].append(key)
+    else:
+        season, episode = map(int, numbers)
+        item = [ident, season, episode]
+        def matches(row):
+            tags = re.findall(r'(?i)s(?:eason)?[ ._-]*(\d+)[ ._-]*e(?:p(?:isode)?)?[ ._-]*(\d+)', row['release_name'])
+            return (not row['fullSeason'] and row.get('episode') in (episode, None)
+                    and row.get('season') in (season, None) and tags
+                    and all((int(s), int(e)) == (season, episode) for s, e in tags))
+        found = any(matches(row) for row in rows)
+        if found != (item in db['episodes']):
+            db['changes'][key] = TODAY
+            if found:
+                db['episodes'].append(item)
+            else:
+                db['episodes'].remove(item)
+    db.setdefault('checks', {})[key] = TODAY
+
+
+def refresh(db):
+    trending = fetch('trending')['results']
+    for film in trending:
+        if film.get('media_type') in ('movie', 'tv') and isinstance(film.get('id'), int):
+            key = f"{film['media_type']}/{film['id']}"
+            if key not in db['archive']:
+                db['archive'].append(key)
+    checks = db.setdefault('checks', {})
+    attempts = db.setdefault('attempts', {})
+    series = db.setdefault('series', {'1396': 'Breaking Bad'})
+    for show in trending:
+        if show.get('media_type') == 'tv' and show.get('name'):
+            series[str(show['id'])] = show['name']
+    pool = sorted((k for k in db['archive'] if k.startswith('movie/')),
+                  key=lambda k: attempts.get(k, checks.get(k, db['checked'] if k.split('/')[1] in db['movies'] else '')))
+    # Reserve slots for both existing collections and newly discovered titles.
+    known = sorted(('movie/' + i for i in db['movies']), key=lambda k: attempts.get(k, checks.get(k, db['checked'])))
+    fresh = ['movie/' + str(f['id']) for f in trending if f.get('media_type') == 'movie'
+             and str(f['id']) not in db['movies']]
+    episodes = [f'tv/1396/1/{n}' for n in range(1, 8)] + [f'tv/{i}/1/1' for i in series if i != '1396']
+    episodes.sort(key=lambda k: attempts.get(k, checks.get(k, '')))
+    batch = list(dict.fromkeys(fresh[:2] + known[:6] + pool[:4] + episodes[:3]))
+    success = 0
+    for key in batch:
+        kind, ident, *numbers = key.split('/')
+        attempts[key] = TODAY
+        try:
+            if numbers and [int(ident), 1, 1] not in db['episodes'] and ident != '1396':
+                season = fetch(f'details/season?tvId={ident}&seasonNumber=1')
+                if not any(ep['episode_number'] == 1 for ep in season['episodes']):
+                    continue
+            if kind == 'movie' and ident not in db['movies'] and ident not in db['extra']:
+                film = fetch('details?type=movie&id=' + ident)['details']
+                year = (film.get('release_date') or '')[:4]
+                if not year.isdigit() or not film.get('title'):
+                    continue
+                db['extra'][ident] = [film['title'], int(year)]
+            query = f'subtitles?type={kind}&id={ident}'
+            if numbers:
+                query += f'&season={numbers[0]}&episode={numbers[1]}'
+            result = fetch(query)
+            if result.get('incomplete') is not False:
+                print('Keeping previous results for', key)
+                continue
+            update(db, key, result['subtitles'])
+            success += 1
+        except (subprocess.CalledProcessError, KeyError, ValueError):
+            print('Lookup failed for', key)
+        finally:
+            time.sleep(8)
+    if not success:
+        raise RuntimeError('No complete responses. Snapshot unchanged.')
+    return db
 
 
 if __name__ == '__main__':
-    data = {}
-    for movie in movies:
-        rows = lookup(f'id={movie}&type=movie')
-        data[movie] = sorted({row['language'] for row in rows if row['language'] != 'Unknown'})
-    snapshot = dict(checked=str(datetime.date.today()), movies=data, episodes=check_episodes())
-    output.write_text(json.dumps(snapshot, indent=2) + '\n', encoding='utf8')
+    inventory = refresh(json.loads(OUTPUT.read_text(encoding='utf8')))
+    OUTPUT.write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + '\n', encoding='utf8')

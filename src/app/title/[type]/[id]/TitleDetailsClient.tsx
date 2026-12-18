@@ -163,10 +163,10 @@ export default function TitleDetailsClient({
     if (type === 'tv' && !selectedSeason) return;
     if (type === 'tv' && !fullSeason && !selectedEpisode) return;
 
-    // Skip fetch for the initial load if we already have initial subtitles
+    // A confirmed empty result does not need another provider request.
     if (isInitialLoadRef.current) {
       isInitialLoadRef.current = false;
-      if (initialSubtitles.length > 0) {
+      if (initialSubtitles.length > 0 || !initialIncomplete) {
         return;
       }
     }
@@ -205,7 +205,7 @@ export default function TitleDetailsClient({
       }
     }
     loadSubtitles();
-  }, [id, type, selectedSeason, selectedEpisode, fullSeason, initialSubtitles, initialLanguage]);
+  }, [id, type, selectedSeason, selectedEpisode, fullSeason, initialSubtitles, initialLanguage, initialIncomplete]);
 
   const counts = new Map<string, number>();
   for (const { language } of subtitles) {

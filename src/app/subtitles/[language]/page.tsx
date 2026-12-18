@@ -2,29 +2,33 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/lib/config/site';
-import inventory from '@/lib/subtitleInventory.json';
-import { collections } from '../catalog';
+import { languages } from '@/lib/discovery';
+import { getCatalog } from '../catalog';
 
 type Props = { params: Promise<{ language: string }> };
-function collection(language: string) {
+export const revalidate = 3600;
+
+async function collection(language: string) {
+  const { collections } = await getCatalog();
   return collections.find(item => item.slug === language) ?? notFound();
 }
 
 export function generateStaticParams() {
-  return collections.map(({ slug }) => ({ language: slug }));
+  return languages.map(([slug]) => ({ language: slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { name, path, films } = collection((await params).language);
+  const { name, path, films } = await collection((await params).language);
   const title = `${name} Movie Subtitles`;
-  const description = `Find ${name} subtitles for ${films.slice(0, 3).map(film => film[1]).join(', ')} and more. Compare releases and hearing-impaired captions.`;
+  const description = !films.length ? `Check availability of ${name} movie subtitles.` : `Find ${name} subtitles for ${films.slice(0, 3).map(film => film[1]).join(', ')} and more. Compare releases and hearing-impaired captions.`;
   return { title, description, alternates: { canonical: path }, robots: { index: films.length >= 3, follow: true },
     openGraph: { title, description, type: 'website', url: path, images: ['/brand/fs-og-image.png'] },
     twitter: { title, description, card: 'summary_large_image', images: ['/brand/fs-og-image.png'] } };
 }
 
 export default async function LanguagePage({ params }: Props) {
-  const { name, path, slug, films, tip } = collection((await params).language);
+  const { name, path, slug, films, tip } = await collection((await params).language);
+  const { inventory, collections } = await getCatalog();
   const items = films.map(([id, title, year]) => ({ title, year, href: `/title/movie/${id}?languages=${slug}` }));
   const schema = {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${name} Movie Subtitles`,
@@ -40,9 +44,9 @@ export default async function LanguagePage({ params }: Props) {
     <h1>{name} movie subtitles</h1>
     <p>{tip}</p>
     <h2>{items.length} featured films</h2>
-    <p>Checked on {inventory.checked}. Choose a movie to view current {name} releases.</p>
+    <p>{films.length ? 'Select a film to check current releases. Dates show the last complete check.' : 'No verified releases yet. Try another language.'}</p>
     <ul className="titleLinks">
-      {items.map(({ title, year, href }) => <li key={href}><Link prefetch={false} href={href}>{title} <span>({year})</span></Link></li>)}
+      {items.map(({ title, year, href }, i) => <li key={href}><Link prefetch={false} href={href}>{title} <span>({year}) · {inventory.checks['movie/' + films[i][0]] || inventory.checked}</span></Link></li>)}
     </ul>
     <nav className="discoveryNav" aria-label="Other subtitle languages">
       {collections.filter(item => item.slug !== slug).map(item => <Link prefetch={false} key={item.path} href={item.path}>{item.name}</Link>)}

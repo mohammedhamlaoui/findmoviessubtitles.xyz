@@ -30,7 +30,7 @@ export default function MediaCard({ media }: MediaCardProps) {
             src={posterUrl}
             alt={title}
             fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 180px"
             className={styles.poster}
             style={{ objectFit: 'cover' }}
           />

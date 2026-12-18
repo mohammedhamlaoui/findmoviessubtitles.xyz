@@ -1,0 +1,37 @@
+name: Refresh subtitle inventory
+on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/subtitle-inventory.yml', 'scripts/refresh-subtitles.py']
+  schedule:
+    - cron: '21 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: subtitle-inventory
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load prior snapshot and publish only the inventory file
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=refs/heads/catalog-data
+          file=src/lib/subtitleInventory.json
+          parent=()
+          if git ls-remote --exit-code origin "$ref" >/dev/null; then
+            git fetch --depth=1 origin "$ref"
+            git show FETCH_HEAD:inventory.json > "$file"
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          python3 scripts/refresh-subtitles.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          blob=$(git hash-object -w "$file")
+          tree=$(printf '100644 blob %s\tinventory.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Refresh verified subtitle inventory [skip ci]")
+          git push origin "$commit:$ref"

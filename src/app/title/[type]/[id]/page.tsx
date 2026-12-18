@@ -1,4 +1,5 @@
-import { collections } from '@/app/subtitles/catalog';
+import { cache } from 'react';
+import { languages as supportedLanguages } from '@/lib/discovery';
 import { featuredMovies } from '@/lib/featuredMovies';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -20,7 +21,11 @@ interface TitlePageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export async function generateMetadata({ params }: TitlePageProps): Promise<Metadata> {
+const loadInventory = cache(async (tmdbId: number, type: 'movie' | 'tv', season?: number, languagesStr?: string) =>
+  fetchUnifiedSubtitles({ tmdbId, type, season, episode: type === 'tv' ? 1 : undefined, languagesStr })
+    .catch(() => ({ subtitles: [], incomplete: true })));
+
+export async function generateMetadata({ params, searchParams }: TitlePageProps): Promise<Metadata> {
   const { type, id } = await params;
   const parsedId = parseInt(id, 10);
   if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(parsedId) || (type !== 'movie' && type !== 'tv')) {
@@ -45,7 +50,12 @@ export async function generateMetadata({ params }: TitlePageProps): Promise<Meta
     : `Find subtitles for ${label}. Compare release names, languages and hearing-impaired captions to match your copy of the film.`;
   const posterUrl = getPosterUrl(details.poster_path, 'w500');
 
+  const { languages } = await searchParams;
+  const results = type === 'movie' && (!languages || languages === 'all')
+    ? await loadInventory(parsedId, type, undefined, undefined) : null;
+  const empty = results && !results.incomplete && !results.subtitles.length;
   return {
+    robots: empty ? { index: false, follow: true } : undefined,
     title: pageTitle,
     description: pageDescription,
     alternates: {
@@ -95,11 +105,8 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
     : undefined;
   const [seasonData, inventory] = await Promise.all([
     firstSeason !== undefined ? getSeasonDetails(parsedId, firstSeason) : null,
-    fetchUnifiedSubtitles({
-      tmdbId: parsedId, type, season: firstSeason,
-      episode: type === 'tv' ? 1 : undefined,
-      languagesStr: typeof languages === 'string' && languages && languages !== 'all' ? languages : undefined
-    }).catch(() => ({ subtitles: [], incomplete: true })),
+    loadInventory(parsedId, type, firstSeason,
+      typeof languages === 'string' && languages && languages !== 'all' ? languages : undefined),
   ]);
   const initialEpisodes: Episode[] = seasonData?.episodes || [];
   const { recommendations, ...clientDetails } = details;
@@ -198,8 +205,9 @@ export default async function Page({ params, searchParams }: TitlePageProps) {
       <nav className="container discoveryNav" aria-label="Subtitle collections">
         <Link prefetch={false} href="/subtitles">Browse by language</Link>
         <Link prefetch={false} href="/tools">Free subtitle tools</Link>
-        {collections.filter(item => inventory.subtitles.some(row => row.language === item.name)).map(item =>
-          <Link prefetch={false} key={item.slug} href={item.path}>{item.name} subtitles</Link>)}
+        <Link prefetch={false} href="/report">Report a subtitle issue</Link>
+        {supportedLanguages.filter(([, name]) => inventory.subtitles.some(row => row.language === name)).map(([slug, name]) =>
+          <Link prefetch={false} key={slug} href={`/subtitles/${slug}`}>{name} subtitles</Link>)}
         {type === 'tv' && details.seasons?.filter(s => s.season_number > 0 && s.episode_count > 0).map(s =>
           <Link prefetch={false} key={s.id} href={`/title/tv/${id}/season/${s.season_number}/episode/1`}>Season {s.season_number} premiere</Link>)}
       </nav>

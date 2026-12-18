@@ -48,3 +48,6 @@
     text-align: center;
   }
 }
+
+.trust { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 24px; padding-top: 20px; border-top: 1px solid hsl(var(--border-color)); }
+.trust a:hover { color: white; text-decoration: underline; }

@@ -1,4 +1,5 @@
 import { featuredMovies } from '@/lib/featuredMovies';
+import Link from 'next/link';
 import { Metadata } from 'next';
 import MediaCard from '@/components/MediaCard';
 import HeroSection from '@/components/HeroSection';
@@ -80,7 +81,7 @@ export default async function Home() {
               <li key={id}><a href={`/title/movie/${id}`}>{title} <span>({year})</span></a></li>
             ))}
           </ul>
-          <a className="browseLink" href="/search?browse=top-rated">Browse top-rated movies and TV shows →</a>
+          <Link className="browseLink" href="/search?browse=top-rated">Browse top-rated movies and TV shows →</Link>
         </section>
 
       {trending.length > 0 && <section className={styles.trendingSection}>

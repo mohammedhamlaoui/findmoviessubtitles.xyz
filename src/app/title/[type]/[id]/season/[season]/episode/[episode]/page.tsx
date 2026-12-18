@@ -70,5 +70,6 @@ export default async function EpisodePage({ params }: Props) {
     {incomplete && <p role="status">Some sources are unavailable. Results may be incomplete.</p>}
     <SubtitleList key={path} mediaTitle={label} subtitles={rows} />
     <Link prefetch={false} className="browseLink" href="/subtitles">Browse subtitles by language →</Link>
+    <Link href="/report" className="browseLink">Report an episode mismatch →</Link>
   </article>;
 }

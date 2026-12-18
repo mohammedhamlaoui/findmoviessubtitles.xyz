@@ -4,8 +4,10 @@ import Link from 'next/link';
 import styles from './Header.module.css';
 import { useState } from 'react';
 import Image from 'next/image';
-import HistoryPanel from './HistoryPanel';
+import dynamic from 'next/dynamic';
 import { SITE_CONFIG } from '@/lib/config/site';
+
+const HistoryPanel = dynamic(() => import('./HistoryPanel'));
 
 export default function Header() {
   const [panelOpen, setPanelOpen] = useState(false);
@@ -60,7 +62,7 @@ export default function Header() {
         </div>
       </header>
 
-      <HistoryPanel isOpen={panelOpen} onClose={() => setPanelOpen(false)} />
+      {panelOpen && <HistoryPanel isOpen onClose={() => setPanelOpen(false)} />}
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { trust } from '@/lib/trust';
 import Link from 'next/link';
 import styles from './Footer.module.css';
 import { SITE_CONFIG } from '@/lib/config/site';
@@ -25,13 +26,16 @@ export default function Footer() {
             <a href="https://subsource.net" target="_blank" rel="noopener noreferrer" className={styles.link}>
               SubSource
             </a>
-            , and{' '}
+            , <a href="https://www.opensubtitles.com/" className={styles.link}>OpenSubtitles</a> and{' '}
             <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className={styles.link}>
               TMDB
             </a>.
           </p>
         </div>
       </div>
+      <nav className={`container ${styles.trust}`} aria-label="Site information">
+        {trust.map(page => <Link prefetch={false} key={page.slug} href={'/' + page.slug}>{page.title}</Link>)}
+      </nav>
     </footer>
   );
 }
